@@ -8,7 +8,9 @@ browser storage. Nothing about anyone else's spending is in here.
 **Live site:** https://suchonc.github.io/expense-tracker/
 
 Open it to the Add screen, add expenses, and browse them in History
-and Chart. All v3 fun remains: big category chips, silly meme
+and Chart. Categories include Food, Dessert / Sweet, Taxi, Travel,
+Shopping, Healthy Food, Drinks, Fun, and Bills. All v3 fun remains:
+big category chips, silly meme
 reactions for sweet treats (about half the time), sounds, and
 swipe/Close to dismiss.
 

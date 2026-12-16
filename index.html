@@ -130,7 +130,7 @@
   .cat-chip svg{width:24px;height:24px}
   .cat-chip[aria-pressed="true"]{background:var(--butter);transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(74,63,53,.9)}
   .cat-chip[data-cat="Dessert / Sweet"][aria-pressed="true"]{background:var(--blush)}
-  .cat-chip[data-cat="Healthy"][aria-pressed="true"]{background:var(--mint)}
+  .cat-chip[data-cat="Healthy Food"][aria-pressed="true"]{background:var(--mint)}
   .cat-chip[data-cat="Taxi"][aria-pressed="true"]{background:var(--peach)}
 
   .editing-bar{
@@ -547,7 +547,7 @@
               <button type="button" class="cat-chip" data-cat="Taxi" aria-pressed="false"><svg aria-hidden="true"><use href="#ic-taxi"></use></svg>Taxi</button>
               <button type="button" class="cat-chip" data-cat="Travel" aria-pressed="false"><svg aria-hidden="true"><use href="#ic-travel"></use></svg>Travel</button>
               <button type="button" class="cat-chip" data-cat="Shopping" aria-pressed="false"><svg aria-hidden="true"><use href="#ic-shopping"></use></svg>Shopping</button>
-              <button type="button" class="cat-chip" data-cat="Healthy" aria-pressed="false"><svg aria-hidden="true"><use href="#ic-healthy"></use></svg>Healthy</button>
+              <button type="button" class="cat-chip" data-cat="Healthy Food" aria-pressed="false"><svg aria-hidden="true"><use href="#ic-healthy"></use></svg>Healthy Food</button>
               <button type="button" class="cat-chip" data-cat="Drinks" aria-pressed="false"><svg aria-hidden="true"><use href="#ic-drinks"></use></svg>Drinks</button>
               <button type="button" class="cat-chip" data-cat="Fun" aria-pressed="false"><svg aria-hidden="true"><use href="#ic-fun"></use></svg>Fun</button>
               <button type="button" class="cat-chip" data-cat="Bills" aria-pressed="false"><svg aria-hidden="true"><use href="#ic-bills"></use></svg>Bills</button>
@@ -707,7 +707,7 @@
   ];
 
   /* Keyword triggers (matched case-insensitively against the name field,
-     English + Thai). The category chip Dessert / Sweet or Healthy also
+     English + Thai). The category chip Dessert / Sweet or Healthy Food also
      triggers. Matched against the NAME first. */
   var SWEET_KEYWORDS = ['ice cream', 'ไอติม', 'froyo', 'frozen yogurt', 'cake', 'เค้ก', 'candy',
     'chocolate', 'ช็อกโกแลต', 'donut', 'cookie', 'sweet', 'dessert', 'bubble tea', 'ชานมไข่มุก',
@@ -850,8 +850,13 @@
     var latest = list[list.length - 1].date;
     return latest.slice(0, 7);
   }
+  function displayCategoryOf(category) {
+    // Existing phone-local entries may still carry the previous label.
+    // Normalize only for display; preserve their stored category value.
+    return category === 'Healthy' ? 'Healthy Food' : (category || 'Other');
+  }
   function chartCategoryOf(exp) {
-    return exp.category || 'Other';
+    return displayCategoryOf(exp.category);
   }
   function postAppend(le) {
     var endpoint = (window.MY_MONEY_CONFIG && window.MY_MONEY_CONFIG.APPEND_ENDPOINT_URL) || '';
@@ -892,7 +897,7 @@
     if (exp.category) {
       var catEl = document.createElement('span');
       catEl.className = 'exp-cat';
-      catEl.textContent = exp.category;
+      catEl.textContent = displayCategoryOf(exp.category);
       main.appendChild(catEl);
     }
     li.appendChild(main);
@@ -1099,7 +1104,7 @@
     if (containsAny(n, SWEET_KEYWORDS)) return 'unhealthy';
     if (containsAny(n, HEALTHY_KEYWORDS)) return 'healthy';
     if (cat === 'Dessert / Sweet') return 'unhealthy';
-    if (cat === 'Healthy') return 'healthy';
+    if (cat === 'Healthy Food' || cat === 'Healthy') return 'healthy';
     return 'normal';
   }
   function memeGate(kind) {
@@ -1351,6 +1356,7 @@
     amountInput.value = row.getAttribute('data-amount') || '';
     nameInput.value = row.getAttribute('data-name') || '';
     var cat = row.getAttribute('data-cat') || '';
+    if (cat === 'Healthy') cat = 'Healthy Food';
     var known = chips.some(function (c) { return c.getAttribute('data-cat') === cat; });
     if (known) selectCat(cat);
     editingBar.hidden = false;
