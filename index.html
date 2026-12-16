@@ -186,7 +186,6 @@
   .day-head{display:flex;align-items:center;gap:10px;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:1.02rem;margin:0 0 9px}
   .day-head::after{content:"";flex:1;border-top:2.5px dashed rgba(74,63,53,.35)}
   .status-note{margin-top:14px;font-weight:900;font-size:.88rem;color:var(--red);min-height:1.2em}
-  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .empty-glow{display:block;width:32px;margin:0 auto 8px;filter:drop-shadow(0 0 6px rgba(110,215,155,.9))}
   .empty-glow svg{display:block;width:100%;height:auto}
   .backup-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
@@ -206,34 +205,6 @@
     border:2.5px solid var(--ink);box-shadow:var(--shadow-sm);font-weight:900;
   }
   .import-confirm-btns button.primary{background:var(--peach)}
-  /* ---------- PIN gate ---------- */
-  .pin-gate{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
-  .pin-inner{width:min(360px,100%);text-align:center}
-  .pin-puff{width:92px;margin:0 auto 6px;transform:rotate(2deg)}
-  .pin-puff svg{display:block;width:100%;height:auto;filter:drop-shadow(3px 4px 0 rgba(74,63,53,.22))}
-  .pin-inner h1{font-size:2rem;font-weight:800}
-  .pin-sub{font-weight:800;opacity:.75;margin:6px 0 20px}
-  .pin-field{
-    display:flex;align-items:center;justify-content:center;background:var(--card);
-    border:2.5px solid var(--ink);border-radius:18px;box-shadow:var(--shadow-sm);padding:6px 16px;min-height:64px;
-  }
-  .pin-field:focus-within{outline:3px dashed var(--red);outline-offset:3px}
-  .pin-field.shake{animation:shake .35s ease}
-  #pinInput{
-    width:100%;border:none;background:transparent;text-align:center;color:var(--ink);
-    font-family:'Baloo 2','Nunito',sans-serif;font-size:1.9rem;font-weight:800;letter-spacing:.35em;
-    font-variant-numeric:tabular-nums;padding:4px 0;
-  }
-  #pinInput:focus{outline:none}
-  #pinInput::placeholder{color:rgba(74,63,53,.35)}
-  .pin-hint{min-height:1.3em;margin:10px 0 2px;font-weight:900;font-size:.9rem;color:var(--red)}
-  .pin-unlock{
-    width:100%;min-height:58px;border-radius:18px;background:var(--red);color:#FFF8F0;
-    border:2.5px solid var(--ink);box-shadow:var(--shadow);
-    font-family:'Baloo 2','Nunito',sans-serif;font-weight:800;font-size:1.2rem;
-  }
-  .pin-unlock:active{transform:translate(3px,3px);box-shadow:0 0 0 rgba(74,63,53,.9)}
-  .pin-note{font-size:.8rem;font-weight:800;opacity:.62;margin-top:14px;line-height:1.5}
   .list-empty{
     margin-top:14px;border:2.5px dashed rgba(74,63,53,.5);border-radius:16px;background:var(--paper);
     padding:16px;text-align:center;font-weight:800;
@@ -527,26 +498,7 @@
   </defs>
 </svg>
 
-<!-- PIN gate (casual privacy only; see README) -->
-<section class="pin-gate" id="pinGate" aria-label="Unlock My Money">
-  <div class="pin-inner">
-    <div class="pin-puff" aria-hidden="true"><svg viewBox="0 0 120 112"><use href="#puff"></use></svg></div>
-    <h1>My Money</h1>
-    <p class="pin-sub">Enter your PIN to open your notebook</p>
-    <form id="pinForm" novalidate>
-      <div class="pin-field" id="pinField">
-        <label class="sr-only" for="pinInput">PIN (4 to 6 digits)</label>
-        <input id="pinInput" type="password" inputmode="numeric" autocomplete="off"
-               maxlength="6" placeholder="••••••" aria-describedby="pinHint">
-      </div>
-      <p class="pin-hint" id="pinHint" role="alert"></p>
-      <button class="pin-unlock" type="submit">Unlock</button>
-    </form>
-    <p class="pin-note">Your entries live only on this phone.<br>Export a backup from History now and then.</p>
-  </div>
-</section>
-
-<div class="app" id="appShell" hidden>
+<div class="app" id="appShell">
 
   <header class="top">
     <span class="app-badge" aria-hidden="true"><svg viewBox="0 0 120 112"><use href="#puff"></use></svg></span>
@@ -706,7 +658,7 @@
 </div>
 
 <!-- Bottom tabs -->
-<nav class="tabbar" id="tabBar" aria-label="Main" hidden>
+<nav class="tabbar" id="tabBar" aria-label="Main">
   <button type="button" class="tab-btn" data-tab="add" aria-current="page">
     <svg aria-hidden="true"><use href="#ic-add"></use></svg><span>Add</span>
   </button>
@@ -821,13 +773,6 @@
   var monthlyBarsEl = document.getElementById('monthlyBars');
   var chartCatListEl = document.getElementById('chartCatList');
   var chartCatSubEl = document.getElementById('chartCatSub');
-  var pinGateEl = document.getElementById('pinGate');
-  var appShellEl = document.getElementById('appShell');
-  var tabBarEl = document.getElementById('tabBar');
-  var pinFormEl = document.getElementById('pinForm');
-  var pinInputEl = document.getElementById('pinInput');
-  var pinFieldEl = document.getElementById('pinField');
-  var pinHintEl = document.getElementById('pinHint');
   var exportBtnEl = document.getElementById('exportBtn');
   var importBtnEl = document.getElementById('importBtn');
   var importFileEl = document.getElementById('importFile');
@@ -1520,60 +1465,6 @@
   cancelEdit();
   /* Entries live only in this phone's localStorage (see README for the
      export/backup habit and the optional future sync endpoint). */
-
-  /* ---------- PIN gate (casual privacy only — see README) ----------
-     The PIN itself is never stored here, only its SHA-256 hash.
-     To change it: hash your new 4–6 digit PIN (e.g.
-     `printf %s 'YOURPIN' | shasum -a 256`) and replace PIN_HASH. */
-  var PIN_HASH = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';
-  var PIN_SESSION_KEY = 'my-money-her-unlocked';
-  function sha256Hex(text) {
-    try {
-      if (!window.crypto || !crypto.subtle) return Promise.resolve(null);
-      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
-        return Array.prototype.map.call(new Uint8Array(buf), function (b) {
-          return ('00' + b.toString(16)).slice(-2);
-        }).join('');
-      });
-    } catch (e) { return Promise.resolve(null); }
-  }
-  function unlockApp() {
-    pinGateEl.hidden = true;
-    appShellEl.hidden = false;
-    tabBarEl.hidden = false;
-  }
-  function alreadyUnlocked() {
-    try { return window.sessionStorage.getItem(PIN_SESSION_KEY) === '1'; } catch (e) { return false; }
-  }
-  if (alreadyUnlocked()) {
-    unlockApp();
-  } else {
-    setTimeout(function () { try { pinInputEl.focus(); } catch (e) {} }, 80);
-  }
-  pinFormEl.addEventListener('submit', function (ev) {
-    ev.preventDefault();
-    var pin = String(pinInputEl.value || '').trim();
-    function badPin(msg) {
-      pinHintEl.textContent = msg;
-      pinFieldEl.classList.remove('shake');
-      void pinFieldEl.offsetWidth;
-      pinFieldEl.classList.add('shake');
-      pinInputEl.value = '';
-      try { pinInputEl.focus(); } catch (e) {}
-    }
-    if (!/^\d{4,6}$/.test(pin)) { badPin('PIN is 4–6 digits.'); return; }
-    sha256Hex(pin).then(function (hex) {
-      if (hex && hex === PIN_HASH) {
-        try { window.sessionStorage.setItem(PIN_SESSION_KEY, '1'); } catch (e) {}
-        pinHintEl.textContent = '';
-        unlockApp();
-      } else if (!hex) {
-        badPin('Unlock needs a secure (https) page in this browser.');
-      } else {
-        badPin('Hmm, that PIN did not match — try again.');
-      }
-    });
-  });
 
   /* ---------- backup export / import ---------- */
   function setStatus(msg) { if (statusNote) statusNote.textContent = msg; }

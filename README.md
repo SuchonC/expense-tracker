@@ -7,10 +7,10 @@ browser storage. Nothing about anyone else's spending is in here.
 
 **Live site:** https://suchonc.github.io/expense-tracker/
 
-Open it, enter the PIN (see below), add expenses from the Add tab,
-and browse them in History and Chart. All v3 fun remains: big
-category chips, silly meme reactions for sweet treats (about half
-the time), sounds, swipe/Close to dismiss.
+Open it to the Add screen, add expenses, and browse them in History
+and Chart. All v3 fun remains: big category chips, silly meme
+reactions for sweet treats (about half the time), sounds, and
+swipe/Close to dismiss.
 
 ## A note on where the data lives (important)
 
@@ -24,35 +24,14 @@ the time), sounds, swipe/Close to dismiss.
   (downloads a JSON file). Import backup restores/merges it.
 - GitHub Pages hosting (the app files themselves) is durable — that
   does **not** make phone-local expense data durable. The backup
-  habit above, or the optional sync below, is what protects it.
+  habit above is what protects it.
 
-## PIN gate
+## Access and hardening
 
-The app opens with a simple 4–6 digit PIN screen. Unlocking is
-remembered **only for that browser tab session** (sessionStorage) —
-close the tab/app and it asks again.
-
-- **Default PIN: `1234`** — please change it before relying on it.
-  In `index.html`, find `PIN_HASH` and replace the hash with the
-  SHA-256 of your new PIN, e.g.:
-
-  ```sh
-  printf %s 'YOURNEW...PIN' | shasum -a 256
-  ```
-
-  then commit and push so Pages redeploys.
-- **Forgot the PIN?** Recovery is simple because this is casual
-  privacy, not a vault: change `PIN_HASH` as above and push, or
-  clear the site data in the browser (which also clears entries —
-  export a backup first if you still can).
-- **Honest limits:** static-site code on a public host can be
-  inspected by a determined person, and this gate can be bypassed
-  by anyone who looks at the page source. The real protection right
-  now is stronger and simpler: **no expense data exists in the
-  deployed files at all** — entries live only on her phone. Later
-  hardening, if wanted: Cloudflare Access in front of the site, or a
-  real auth/data backend (Supabase/Firebase free tiers). Either
-  needs a fresh account signup by the owner; nothing here fakes it.
+There is **no lock on the site**. The GitHub Pages URL is public, but
+there is no expense data in the deployed files; entries live only in
+her phone's localStorage. Later hardening options are future work only
+if the owner asks.
 
 ## Optional future sync (her data endpoint)
 
@@ -84,10 +63,8 @@ reliably than a browser tab, and launch fullscreen like a real app.
 
 GitHub Pages is public to anyone who has the URL. Because this
 instance deploys with an empty data set and her entries never leave
-the phone, there is nothing expense-shaped to read in the deployed
-files. The PIN gate is casual privacy (keeps a borrowed phone or a
-curious glance out), not security. Don't treat the PIN as a secret
-worth more than that, and see the PIN section for the upgrade paths.
+the phone, there is no expense data to read in the deployed files.
+There is no lock on the site.
 
 ## Separation from other tracking
 
