@@ -1,0 +1,1725 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Money</title>
+<meta name="theme-color" content="#FFB5A7">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="My Money">
+<meta name="description" content="A cute little expense notebook, saved from your sheet.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FFF8F0;
+    --peach:#FFB5A7;
+    --blush:#FFD6E0;
+    --mint:#BDE8C9;
+    --butter:#FFE29A;
+    --ink:#4A3F35;
+    --red:#E33B3B;
+    --card:#FFFDF8;
+    --shadow:5px 5px 0 rgba(74,63,53,.9);
+    --shadow-sm:3px 3px 0 rgba(74,63,53,.9);
+    --radius:22px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    font-family:'Nunito','Thonburi',system-ui,-apple-system,'PingFang SC',sans-serif;
+    color:var(--ink);
+    background-color:var(--paper);
+    background-image:radial-gradient(rgba(224,180,150,.45) 1.3px, transparent 1.4px);
+    background-size:22px 22px;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{font-family:'Baloo 2','Nunito','Thonburi',system-ui,sans-serif;margin:0;line-height:1.15}
+  button{font:inherit;color:inherit;cursor:pointer}
+  :focus-visible{outline:3px dashed var(--red);outline-offset:3px;border-radius:10px}
+  .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+  [hidden]{display:none !important}
+
+  .app{max-width:560px;margin:0 auto;padding:14px 16px 118px}
+
+  /* ---------- Header ---------- */
+  header.top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+  .app-badge{
+    flex:0 0 auto;width:56px;height:56px;border-radius:18px;background:var(--peach);
+    border:2.5px solid var(--ink);box-shadow:var(--shadow-sm);
+    display:flex;align-items:center;justify-content:center;overflow:hidden;
+  }
+  .app-badge svg{width:46px;height:43px}
+  .title-block{min-width:0}
+  h1.site-title{font-size:1.55rem;font-weight:800;line-height:1.05}
+  .head-pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+  .head-pill{
+    display:inline-flex;align-items:center;min-height:28px;padding:3px 11px;
+    background:var(--card);border:2.5px solid var(--ink);border-radius:999px;
+    box-shadow:2px 2px 0 rgba(74,63,53,.9);font-weight:800;font-size:.8rem;
+  }
+
+  /* ---------- Month summary strip ---------- */
+  .month-strip{
+    position:relative;display:flex;align-items:center;gap:12px;min-height:60px;
+    background:linear-gradient(120deg,#FFE9E4,var(--blush));border:2.5px solid var(--ink);
+    border-radius:18px;box-shadow:var(--shadow-sm);padding:7px 16px;margin-bottom:12px;
+  }
+  .month-strip .ms-text{display:block;min-width:0}
+  .month-strip .ms-label{display:block;font-weight:900;font-size:.8rem;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+  .month-strip .ms-amount{display:block;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:1.5rem;line-height:1.1}
+  .month-strip .ms-puff{margin-left:auto;width:52px;flex:0 0 auto;align-self:center;transform:rotate(3deg)}
+  .month-strip .ms-puff svg{display:block;width:100%;height:auto}
+
+  .card{
+    position:relative;background:var(--card);border:2.5px solid var(--ink);
+    border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;
+  }
+  .card h2{font-size:1.28rem;font-weight:700}
+  .card .sub{font-size:.85rem;font-weight:700;opacity:.72;margin-top:3px}
+  .tape{
+    position:absolute;width:96px;height:26px;background:rgba(255,181,167,.75);top:-13px;left:34px;
+    transform:rotate(-4deg);z-index:3;border-radius:2px;
+    border-left:2px dashed rgba(255,255,255,.7);border-right:2px dashed rgba(255,255,255,.7);
+  }
+  .tape.mint{background:rgba(189,232,201,.8)}
+  .tape.butter{background:rgba(255,226,154,.85)}
+  .glow-peek{position:absolute;width:32px;z-index:4;pointer-events:none;filter:drop-shadow(0 0 7px rgba(110,215,155,.95))}
+  .glow-peek svg{display:block;width:100%;height:auto}
+  .glow-cats{top:-15px;right:28px;transform:rotate(10deg)}
+  .glow-row{top:-12px;right:12px;width:26px;transform:rotate(12deg)}
+
+  /* ---------- Add form ---------- */
+  .field-label{display:block;font-weight:900;font-size:.95rem;margin:0 0 5px}
+  .amount-field{
+    display:flex;align-items:center;gap:6px;background:var(--paper);border:2.5px solid var(--ink);
+    border-radius:18px;box-shadow:inset 2px 2px 0 rgba(74,63,53,.12);padding:2px 16px;min-height:62px;
+  }
+  .amount-field .baht{font-family:'Baloo 2',sans-serif;font-size:1.7rem;font-weight:800}
+  #amountInput{
+    flex:1;min-width:0;border:none;background:transparent;font-family:'Baloo 2','Nunito',sans-serif;
+    font-size:2.6rem;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;padding:4px 0;
+  }
+  #amountInput:focus{outline:none}
+  .amount-field:focus-within{outline:3px dashed var(--red);outline-offset:3px}
+  .amount-field.shake{animation:shake .35s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}55%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
+  #amountHint{margin:3px 2px 0;font-size:.8rem;font-weight:900;color:var(--red);min-height:1.05em}
+  .name-field{margin-top:8px}
+  #nameInput{
+    width:100%;min-height:50px;background:var(--paper);border:2.5px solid var(--ink);border-radius:16px;
+    box-shadow:inset 2px 2px 0 rgba(74,63,53,.12);padding:10px 16px;font:inherit;font-weight:800;font-size:1.12rem;color:var(--ink);
+  }
+  #nameInput:focus{outline:3px dashed var(--red);outline-offset:3px}
+  #nameInput::placeholder{color:rgba(74,63,53,.45);font-weight:700}
+
+  .cat-label-row{margin-top:12px}
+  .cat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .cat-chip{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    min-height:54px;padding:7px 6px;background:var(--paper);border:2.5px solid var(--ink);
+    border-radius:16px;box-shadow:var(--shadow-sm);font-weight:900;font-size:.86rem;line-height:1.15;text-align:center;
+  }
+  .cat-chip svg{width:24px;height:24px}
+  .cat-chip[aria-pressed="true"]{background:var(--butter);transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(74,63,53,.9)}
+  .cat-chip[data-cat="Dessert / Sweet"][aria-pressed="true"]{background:var(--blush)}
+  .cat-chip[data-cat="Healthy"][aria-pressed="true"]{background:var(--mint)}
+  .cat-chip[data-cat="Taxi"][aria-pressed="true"]{background:var(--peach)}
+
+  .editing-bar{
+    display:flex;align-items:center;gap:10px;margin-top:16px;background:var(--mint);
+    border:2.5px solid var(--ink);border-radius:14px;padding:8px 12px;font-weight:900;font-size:.88rem;
+  }
+  .editing-bar button{
+    margin-left:auto;min-height:44px;padding:6px 14px;background:var(--card);border:2.5px solid var(--ink);
+    border-radius:999px;font-weight:900;box-shadow:var(--shadow-sm);
+  }
+  .submit-btn{
+    width:100%;min-height:60px;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:10px;
+    background:var(--red);color:#FFF8F0;border:2.5px solid var(--ink);border-radius:20px;box-shadow:var(--shadow);
+    font-family:'Baloo 2','Nunito',sans-serif;font-weight:800;font-size:1.35rem;letter-spacing:.3px;
+  }
+  .submit-btn:active{transform:translate(3px,3px);box-shadow:0 0 0 rgba(74,63,53,.9)}
+  .submit-btn svg{width:26px;height:26px}
+  /* submit transition: form card squashes toward its centre before a meme pops */
+  #expenseForm{transition:transform .4s ease-in,opacity .4s ease-in}
+  #expenseForm.collapsing{transform:scale(.86,.8) rotate(-1deg);opacity:.5}
+
+  /* ---------- Expense rows (Today + History) ---------- */
+  .today-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .today-total{
+    margin-left:auto;background:var(--butter);border:2.5px solid var(--ink);border-radius:999px;
+    padding:4px 12px;font-weight:900;font-size:.88rem;box-shadow:2px 2px 0 rgba(74,63,53,.9);
+  }
+  .expense-list{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+  .exp-row{
+    position:relative;display:flex;align-items:center;gap:10px;min-height:62px;background:var(--paper);
+    border:2.5px solid var(--ink);border-radius:16px;box-shadow:3px 3px 0 rgba(74,63,53,.85);padding:8px 10px 8px 14px;
+  }
+  .exp-main{min-width:0;flex:1}
+  .exp-name{display:block;font-weight:900;font-size:1rem;line-height:1.28;overflow-wrap:anywhere}
+  .exp-cat{display:inline-block;margin-top:3px;font-size:.74rem;font-weight:900;background:var(--card);border:2px solid var(--ink);border-radius:999px;padding:1px 9px}
+  .exp-amount{flex:0 0 auto;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:1.18rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .row-actions{display:flex;gap:6px;flex:0 0 auto}
+  .icon-btn{
+    width:44px;height:44px;border-radius:13px;background:var(--card);border:2.5px solid var(--ink);
+    box-shadow:2px 2px 0 rgba(74,63,53,.9);display:flex;align-items:center;justify-content:center;padding:0;
+  }
+  .icon-btn svg{width:21px;height:21px}
+  .icon-btn:active{transform:translate(1px,1px);box-shadow:0 0 0 rgba(74,63,53,.9)}
+  .icon-btn.danger{background:var(--blush)}
+  .sticker{
+    display:inline-flex;align-items:center;margin-left:8px;vertical-align:middle;min-height:25px;padding:1px 9px;
+    background:var(--butter);border:2px solid var(--ink);border-radius:8px;
+    font-family:'Baloo 2',sans-serif;font-weight:800;font-size:.76rem;transform:rotate(-4deg);
+    box-shadow:2px 2px 0 rgba(74,63,53,.85);
+  }
+  .list-foot{margin-top:14px;font-size:.8rem;font-weight:700;opacity:.68}
+  .day-group{margin-top:20px}
+  .day-head{display:flex;align-items:center;gap:10px;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:1.02rem;margin:0 0 9px}
+  .day-head::after{content:"";flex:1;border-top:2.5px dashed rgba(74,63,53,.35)}
+  .status-note{margin-top:14px;font-weight:900;font-size:.88rem;color:var(--red);min-height:1.2em}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .empty-glow{display:block;width:32px;margin:0 auto 8px;filter:drop-shadow(0 0 6px rgba(110,215,155,.9))}
+  .empty-glow svg{display:block;width:100%;height:auto}
+  .backup-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .backup-btn{
+    flex:1 1 140px;min-height:50px;padding:8px 14px;border-radius:16px;background:var(--butter);
+    border:2.5px solid var(--ink);box-shadow:var(--shadow-sm);font-weight:900;font-size:.95rem;
+  }
+  .backup-btn:active{transform:translate(2px,2px);box-shadow:0 0 0 rgba(74,63,53,.9)}
+  .backup-note{font-size:.82rem;font-weight:800;opacity:.72;margin-top:10px;line-height:1.45}
+  .import-confirm{
+    margin-top:12px;border:2.5px dashed var(--ink);border-radius:16px;background:var(--paper);padding:14px;
+  }
+  .import-confirm p{margin:0;font-weight:900}
+  .import-confirm-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .import-confirm-btns button{
+    flex:1 1 100px;min-height:46px;padding:6px 10px;border-radius:12px;background:var(--card);
+    border:2.5px solid var(--ink);box-shadow:var(--shadow-sm);font-weight:900;
+  }
+  .import-confirm-btns button.primary{background:var(--peach)}
+  /* ---------- PIN gate ---------- */
+  .pin-gate{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+  .pin-inner{width:min(360px,100%);text-align:center}
+  .pin-puff{width:92px;margin:0 auto 6px;transform:rotate(2deg)}
+  .pin-puff svg{display:block;width:100%;height:auto;filter:drop-shadow(3px 4px 0 rgba(74,63,53,.22))}
+  .pin-inner h1{font-size:2rem;font-weight:800}
+  .pin-sub{font-weight:800;opacity:.75;margin:6px 0 20px}
+  .pin-field{
+    display:flex;align-items:center;justify-content:center;background:var(--card);
+    border:2.5px solid var(--ink);border-radius:18px;box-shadow:var(--shadow-sm);padding:6px 16px;min-height:64px;
+  }
+  .pin-field:focus-within{outline:3px dashed var(--red);outline-offset:3px}
+  .pin-field.shake{animation:shake .35s ease}
+  #pinInput{
+    width:100%;border:none;background:transparent;text-align:center;color:var(--ink);
+    font-family:'Baloo 2','Nunito',sans-serif;font-size:1.9rem;font-weight:800;letter-spacing:.35em;
+    font-variant-numeric:tabular-nums;padding:4px 0;
+  }
+  #pinInput:focus{outline:none}
+  #pinInput::placeholder{color:rgba(74,63,53,.35)}
+  .pin-hint{min-height:1.3em;margin:10px 0 2px;font-weight:900;font-size:.9rem;color:var(--red)}
+  .pin-unlock{
+    width:100%;min-height:58px;border-radius:18px;background:var(--red);color:#FFF8F0;
+    border:2.5px solid var(--ink);box-shadow:var(--shadow);
+    font-family:'Baloo 2','Nunito',sans-serif;font-weight:800;font-size:1.2rem;
+  }
+  .pin-unlock:active{transform:translate(3px,3px);box-shadow:0 0 0 rgba(74,63,53,.9)}
+  .pin-note{font-size:.8rem;font-weight:800;opacity:.62;margin-top:14px;line-height:1.5}
+  .list-empty{
+    margin-top:14px;border:2.5px dashed rgba(74,63,53,.5);border-radius:16px;background:var(--paper);
+    padding:16px;text-align:center;font-weight:800;
+  }
+  .fixed-line{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px;font-weight:800}
+  .fixed-line + .fixed-line{border-top:2px dashed rgba(74,63,53,.25)}
+  .fixed-line .fx-cat{font-size:.76rem;font-weight:900;opacity:.7;display:block}
+  .fixed-line .fx-amt{font-variant-numeric:tabular-nums;white-space:nowrap;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:1.05rem}
+  .view-head{margin-bottom:16px}
+  .summary-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+  .mini-stat{
+    flex:1 1 150px;background:var(--paper);border:2.5px solid var(--ink);border-radius:16px;
+    box-shadow:var(--shadow-sm);padding:10px 14px;min-width:0;
+  }
+  .mini-stat .ms-l{display:block;font-size:.76rem;font-weight:900;text-transform:uppercase;letter-spacing:.4px;opacity:.75}
+  .mini-stat .ms-v{display:block;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:1.3rem;line-height:1.2;overflow-wrap:anywhere}
+
+  /* ---------- Chart ---------- */
+  .month-bars{display:flex;align-items:flex-end;gap:12px;height:170px;margin-top:18px;padding:0 4px}
+  .mbar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;min-width:0}
+  .mbar .mbar-val{font-size:.68rem;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .mbar .mbar-col{width:100%;max-width:44px;border:2.5px solid var(--ink);border-radius:10px 10px 4px 4px;background:var(--blush)}
+  .mbar .mbar-lab{font-weight:900;font-size:.82rem}
+  .cat-list{margin-top:14px;display:flex;flex-direction:column;gap:9px}
+  .cat-row{display:grid;grid-template-columns:112px minmax(0,1fr) 78px;align-items:center;gap:10px;min-height:32px}
+  .cat-name{font-weight:800;font-size:.86rem;line-height:1.2;overflow-wrap:anywhere}
+  .cat-track{height:17px;background:#FFF3E2;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
+  .cat-fill{display:block;height:100%;min-width:12px;border-radius:999px}
+  .cat-amount{text-align:right;font-weight:900;font-size:.88rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+  /* ---------- Bottom tab bar ---------- */
+  .tabbar{
+    position:fixed;left:50%;transform:translateX(-50%);z-index:40;
+    bottom:calc(10px + env(safe-area-inset-bottom,0px));
+    width:min(480px,calc(100% - 24px));
+    display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;
+    background:var(--card);border:2.5px solid var(--ink);border-radius:22px;box-shadow:var(--shadow);padding:8px;
+  }
+  .tab-btn{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    min-height:58px;border-radius:16px;border:2.5px solid transparent;background:transparent;
+    font-weight:900;font-size:.9rem;
+  }
+  .tab-btn svg{width:25px;height:25px}
+  .tab-btn[aria-current="page"]{background:var(--peach);border-color:var(--ink)}
+  .tab-btn[data-tab="history"][aria-current="page"]{background:var(--butter)}
+  .tab-btn[data-tab="chart"][aria-current="page"]{background:var(--mint)}
+
+  footer.mock-note{margin-top:24px;text-align:center;font-size:.82rem;font-weight:800;opacity:.72;line-height:1.5;padding:0 8px}
+
+  /* ---------- Reaction overlay ---------- */
+  .reaction-overlay{
+    position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;
+    background:rgba(74,63,53,.42);padding:20px;
+  }
+  .reaction-card{
+    position:relative;width:min(340px,88vw);background:var(--card);border:3px solid var(--ink);
+    border-radius:28px;box-shadow:7px 7px 0 rgba(74,63,53,.9);padding:22px 18px 18px;text-align:center;
+    touch-action:none;cursor:grab;
+  }
+  .reaction-card.settled{animation:none !important}
+  .reaction-card.dragging{transition:none !important}
+  .reaction-card.snap{transition:transform .38s cubic-bezier(.25,1.45,.4,1)}
+  .reaction-card.dismissing{transition:transform .32s ease-in,opacity .32s ease-in !important;animation:none !important}
+  .reaction-overlay.show .reaction-card{animation:whoosh .55s ease forwards}
+  .reaction-overlay.frozen .reaction-card{animation:none !important;transform:scale(1.07) rotate(-2deg)}
+  @keyframes whoosh{
+    0%{transform:scale(.3) rotate(-7deg);opacity:0}
+    55%{transform:scale(1.05) rotate(2deg);opacity:1}
+    78%{transform:scale(.98) rotate(-1deg);opacity:1}
+    100%{transform:scale(1) rotate(0deg);opacity:1}
+  }
+  .reaction-overlay.bounce .reaction-card{animation:puffbounce 1.2s ease forwards}
+  @keyframes puffbounce{
+    0%{transform:scale(.3) translateY(30px);opacity:0}
+    35%{transform:scale(1.12) translateY(-14px);opacity:1}
+    55%{transform:translateY(4px) scale(.97)}
+    75%{transform:translateY(-8px) scale(1.03)}
+    100%{transform:translateY(-4px) scale(1);opacity:1}
+  }
+  .reaction-media{position:relative;width:min(260px,64vw);aspect-ratio:1;margin:0 auto}
+  .reaction-face{position:absolute;inset:0;display:block;width:100%;height:100%}
+  .reaction-gif{
+    position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;
+    border-radius:18px;border:2.5px solid var(--ink);background:#FFF3E2;
+  }
+  .swipe-hint{font-size:.8rem;font-weight:800;opacity:.62;margin:8px 0 10px}
+  .close-pill{
+    min-height:48px;padding:8px 28px;border-radius:999px;background:var(--peach);
+    border:2.5px solid var(--ink);box-shadow:var(--shadow-sm);font-weight:900;font-size:1rem;
+  }
+  .close-pill:active{transform:translate(2px,2px);box-shadow:0 0 0 rgba(74,63,53,.9)}
+  .gif-credit{font-size:.68rem;font-weight:800;opacity:.55;letter-spacing:.4px;margin:8px 0 0}
+  .reaction-caption{
+    font-family:'Baloo 2','Nunito',sans-serif;font-weight:800;font-size:1.55rem;line-height:1.2;margin:8px 0 2px;
+  }
+  .confetti{position:absolute;inset:0;overflow:hidden;border-radius:28px;pointer-events:none}
+  .confetti i{position:absolute;top:-14px;width:9px;height:15px;border-radius:3px;border:1.5px solid rgba(74,63,53,.65);animation:confall 1.15s ease-in forwards}
+  @keyframes confall{0%{transform:translateY(0) rotate(0deg);opacity:1}100%{transform:translateY(340px) rotate(560deg);opacity:0}}
+
+  .add-grid{display:flex;flex-direction:column;gap:20px;min-width:0}
+
+  /* ---------- Desktop ---------- */
+  @media (min-width:960px){
+    .app{max-width:1020px;padding:30px 28px 124px}
+    h1.site-title{font-size:2.1rem}
+    .add-grid{display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);align-items:start;gap:26px}
+    .view-narrow{max-width:800px;margin:0 auto}
+    .cat-row{grid-template-columns:150px minmax(0,1fr) 96px}
+    .tabbar{width:520px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .confetti i{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ Original SVG doodle library (drawn from scratch for this mockup) ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- tiny glow-in-the-dark figure peeking from corners -->
+    <symbol id="glow-figure" viewBox="0 0 40 56">
+      <ellipse cx="14" cy="51" rx="6" ry="3.4" fill="#BDE8C9" stroke="#4A3F35" stroke-width="2.4"/>
+      <ellipse cx="27" cy="51" rx="6" ry="3.4" fill="#BDE8C9" stroke="#4A3F35" stroke-width="2.4"/>
+      <rect x="10.5" y="21" width="19" height="29" rx="9.5" fill="#BDE8C9" stroke="#4A3F35" stroke-width="2.4"/>
+      <circle cx="20" cy="13" r="10" fill="#CFEFD9" stroke="#4A3F35" stroke-width="2.4"/>
+      <path d="M14.5 12.5 q2.2 2.4 4.4 0" fill="none" stroke="#4A3F35" stroke-width="2" stroke-linecap="round"/>
+      <path d="M21.5 12.5 q2.2 2.4 4.4 0" fill="none" stroke="#4A3F35" stroke-width="2" stroke-linecap="round"/>
+      <path d="M18 17.5 q2 1.6 4 0" fill="none" stroke="#4A3F35" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- round pink puff mascot -->
+    <symbol id="puff" viewBox="0 0 120 112">
+      <ellipse cx="36" cy="99" rx="15" ry="7.5" fill="#FF8FA3" stroke="#4A3F35" stroke-width="3"/>
+      <ellipse cx="84" cy="99" rx="15" ry="7.5" fill="#FF8FA3" stroke="#4A3F35" stroke-width="3"/>
+      <ellipse cx="16" cy="66" rx="10" ry="15" fill="#FFC2D4" stroke="#4A3F35" stroke-width="3" transform="rotate(24 16 66)"/>
+      <ellipse cx="104" cy="66" rx="10" ry="15" fill="#FFC2D4" stroke="#4A3F35" stroke-width="3" transform="rotate(-24 104 66)"/>
+      <ellipse cx="60" cy="57" rx="44" ry="42" fill="#FFC9DA" stroke="#4A3F35" stroke-width="3.2"/>
+      <path d="M52 16 q3 -8 9 -9 q-1 6 -4 9 q4 -1 6 2 q-6 3 -11 -2z" fill="#FFB5A7" stroke="#4A3F35" stroke-width="2.4" stroke-linejoin="round"/>
+      <ellipse cx="45" cy="52" rx="4.6" ry="8.5" fill="#4A3F35"/>
+      <ellipse cx="75" cy="52" rx="4.6" ry="8.5" fill="#4A3F35"/>
+      <circle cx="46.8" cy="48.5" r="1.6" fill="#FFF8F0"/>
+      <circle cx="76.8" cy="48.5" r="1.6" fill="#FFF8F0"/>
+      <ellipse cx="60" cy="68" rx="5.5" ry="6.5" fill="#9C4653" stroke="#4A3F35" stroke-width="2.2"/>
+      <ellipse cx="33" cy="66" rx="8.5" ry="5" fill="#FF8FA3" opacity=".75"/>
+      <ellipse cx="87" cy="66" rx="8.5" ry="5" fill="#FF8FA3" opacity=".75"/>
+      <ellipse cx="44" cy="34" rx="13" ry="8" fill="#FFFFFF" opacity=".45" transform="rotate(-18 44 34)"/>
+    </symbol>
+
+    <!-- Reaction 1: silly tongue-out face -->
+    <symbol id="face-tongue" viewBox="0 0 200 200">
+      <circle cx="100" cy="102" r="78" fill="#FFE3C2" stroke="#4A3F35" stroke-width="6"/>
+      <path d="M78 30 q6 -14 16 -16 q-2 10 -7 15 q8 -2 12 3 q-11 6 -21 -2z" fill="#FFB5A7" stroke="#4A3F35" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M48 78 q12 -9 24 -4" fill="none" stroke="#4A3F35" stroke-width="5" stroke-linecap="round"/>
+      <path d="M128 72 q12 -5 24 4" fill="none" stroke="#4A3F35" stroke-width="5" stroke-linecap="round"/>
+      <path d="M54 94 q12 11 24 0" fill="none" stroke="#4A3F35" stroke-width="6" stroke-linecap="round"/>
+      <ellipse cx="140" cy="94" rx="7.5" ry="12" fill="#4A3F35"/>
+      <circle cx="142.5" cy="89" r="2.4" fill="#FFF8F0"/>
+      <ellipse cx="100" cy="124" rx="15" ry="10" fill="#9C4653" stroke="#4A3F35" stroke-width="4.5"/>
+      <rect x="85" y="128" width="30" height="40" rx="15" fill="#FF8FA3" stroke="#4A3F35" stroke-width="4.5"/>
+      <path d="M100 136 v22" stroke="#C65B74" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="48" cy="122" rx="12" ry="7" fill="#FFB5A7" opacity=".85"/>
+      <ellipse cx="152" cy="122" rx="12" ry="7" fill="#FFB5A7" opacity=".85"/>
+    </symbol>
+
+    <!-- Reaction 2: side-eye generic dog -->
+    <symbol id="face-dog" viewBox="0 0 200 200">
+      <ellipse cx="27" cy="104" rx="19" ry="54" fill="#6B4A2F" stroke="#4A3F35" stroke-width="5.5" transform="rotate(11 27 104)"/>
+      <ellipse cx="173" cy="104" rx="19" ry="54" fill="#6B4A2F" stroke="#4A3F35" stroke-width="5.5" transform="rotate(-11 173 104)"/>
+      <ellipse cx="100" cy="102" rx="69" ry="66" fill="#C98A5A" stroke="#4A3F35" stroke-width="6"/>
+      <ellipse cx="67" cy="86" rx="25" ry="20" fill="#A9713F" transform="rotate(-14 67 86)"/>
+      <ellipse cx="67" cy="87" rx="13" ry="11" fill="#FFFDF8" stroke="#4A3F35" stroke-width="4"/>
+      <ellipse cx="133" cy="87" rx="13" ry="11" fill="#FFFDF8" stroke="#4A3F35" stroke-width="4"/>
+      <circle cx="74" cy="88" r="4.8" fill="#4A3F35"/>
+      <circle cx="140" cy="88" r="4.8" fill="#4A3F35"/>
+      <ellipse cx="100" cy="140" rx="37" ry="27" fill="#F2D7B6" stroke="#4A3F35" stroke-width="4.5"/>
+      <ellipse cx="100" cy="125" rx="13" ry="9" fill="#4A3F35"/>
+      <path d="M100 134 v7 M100 141 q-11 9 -21 3 M100 141 q11 9 21 3" fill="none" stroke="#4A3F35" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M47 156 q53 27 106 0 v17 q-53 25 -106 0 z" fill="#E33B3B" stroke="#4A3F35" stroke-width="4.5" stroke-linejoin="round"/>
+      <circle cx="100" cy="183" r="9" fill="#FFE29A" stroke="#4A3F35" stroke-width="4"/>
+    </symbol>
+
+    <!-- Reaction 3: dramatic zoom face -->
+    <symbol id="face-zoom" viewBox="0 0 200 200">
+      <path d="M14 52 l16 -6 M8 92 h18 M16 134 l16 7" stroke="#E33B3B" stroke-width="7" stroke-linecap="round"/>
+      <path d="M186 52 l-16 -6 M192 92 h-18 M184 134 l-16 7" stroke="#E33B3B" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="100" cy="102" r="81" fill="#FFDFC4" stroke="#4A3F35" stroke-width="7"/>
+      <path d="M46 62 q16 -12 34 -7 M154 62 q-16 -12 -34 -7" fill="none" stroke="#4A3F35" stroke-width="6" stroke-linecap="round"/>
+      <ellipse cx="65" cy="88" rx="17" ry="24" fill="#FFFDF8" stroke="#4A3F35" stroke-width="5"/>
+      <ellipse cx="135" cy="88" rx="17" ry="24" fill="#FFFDF8" stroke="#4A3F35" stroke-width="5"/>
+      <circle cx="59" cy="80" r="6" fill="#4A3F35"/>
+      <circle cx="141" cy="80" r="6" fill="#4A3F35"/>
+      <ellipse cx="100" cy="146" rx="34" ry="31" fill="#7A2E3B" stroke="#4A3F35" stroke-width="5.5"/>
+      <ellipse cx="100" cy="164" rx="20" ry="11" fill="#FF8FA3" stroke="#4A3F35" stroke-width="3.5"/>
+      <ellipse cx="40" cy="124" rx="13" ry="8" fill="#FFB5A7" opacity=".9"/>
+      <ellipse cx="160" cy="124" rx="13" ry="8" fill="#FFB5A7" opacity=".9"/>
+    </symbol>
+
+    <!-- Healthy reaction: happy sparkle face -->
+    <symbol id="face-healthy" viewBox="0 0 200 200">
+      <path d="M52 28 l5 13 13 5-13 5-5 13-5-13-13-5 13-5z" fill="#FFE29A" stroke="#4A3F35" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M156 22 l4 11 11 4-11 4-4 11-4-11-11-4 11-4z" fill="#BDE8C9" stroke="#4A3F35" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M168 108 l4 11 11 4-11 4-4 11-4-11-11-4 11-4z" fill="#FFE29A" stroke="#4A3F35" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M30 116 l4 11 11 4-11 4-4 11-4-11-11-4 11-4z" fill="#FFD6E0" stroke="#4A3F35" stroke-width="3.5" stroke-linejoin="round"/>
+      <circle cx="100" cy="106" r="72" fill="#FFF3D9" stroke="#4A3F35" stroke-width="6"/>
+      <path d="M100 36 q2 -12 10 -18" fill="none" stroke="#4A3F35" stroke-width="4.5" stroke-linecap="round"/>
+      <ellipse cx="116" cy="20" rx="14" ry="8" fill="#BDE8C9" stroke="#4A3F35" stroke-width="4" transform="rotate(-24 116 20)"/>
+      <path d="M60 102 q11 -13 22 0" fill="none" stroke="#4A3F35" stroke-width="6" stroke-linecap="round"/>
+      <path d="M118 102 q11 -13 22 0" fill="none" stroke="#4A3F35" stroke-width="6" stroke-linecap="round"/>
+      <path d="M76 126 q24 22 48 0 q-5 16 -24 16 q-19 0 -24 -16z" fill="#9C4653" stroke="#4A3F35" stroke-width="4.5" stroke-linejoin="round"/>
+      <ellipse cx="56" cy="122" rx="12" ry="7" fill="#FFB5A7" opacity=".85"/>
+      <ellipse cx="144" cy="122" rx="12" ry="7" fill="#FFB5A7" opacity=".85"/>
+    </symbol>
+
+    <!-- Category icons -->
+    <symbol id="ic-food" viewBox="0 0 24 24">
+      <path d="M3 12h18a9 9 0 0 1-18 0z" fill="#FFD6E0" stroke="#4A3F35" stroke-width="1.9" stroke-linejoin="round"/>
+      <path d="M3 12h18" stroke="#4A3F35" stroke-width="1.9" stroke-linecap="round"/>
+      <path d="M14 3.5 10.5 10M18.5 4.5 13.5 10.5" stroke="#4A3F35" stroke-width="1.9" stroke-linecap="round"/>
+      <path d="M9 21h6" stroke="#4A3F35" stroke-width="1.9" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-dessert" viewBox="0 0 24 24">
+      <path d="M6.5 11.5 12 21l5.5-9.5z" fill="#FFE29A" stroke="#4A3F35" stroke-width="1.9" stroke-linejoin="round"/>
+      <path d="M8 15.5l8 0M10 18.5l4 0" stroke="#4A3F35" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="12" cy="8.5" r="4.6" fill="#FFD6E0" stroke="#4A3F35" stroke-width="1.9"/>
+      <circle cx="13.6" cy="4.4" r="1.6" fill="#E33B3B" stroke="#4A3F35" stroke-width="1.4"/>
+    </symbol>
+    <symbol id="ic-taxi" viewBox="0 0 24 24">
+      <rect x="9.5" y="2.8" width="5" height="3" rx="1" fill="#FFE29A" stroke="#4A3F35" stroke-width="1.7"/>
+      <path d="M6.5 10 8.5 6h7L17.5 10" fill="none" stroke="#4A3F35" stroke-width="1.9" stroke-linejoin="round"/>
+      <rect x="3.5" y="10" width="17" height="6.5" rx="2" fill="#FFD6E0" stroke="#4A3F35" stroke-width="1.9"/>
+      <circle cx="7.5" cy="18" r="2" fill="#4A3F35"/><circle cx="16.5" cy="18" r="2" fill="#4A3F35"/>
+      <path d="M5.5 13.2h2.4M16.1 13.2h2.4" stroke="#4A3F35" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-travel" viewBox="0 0 24 24">
+      <rect x="4.5" y="8" width="15" height="12" rx="2.5" fill="#FFE29A" stroke="#4A3F35" stroke-width="1.9"/>
+      <path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="#4A3F35" stroke-width="1.9"/>
+      <path d="M9 8v12M15 8v12" stroke="#4A3F35" stroke-width="1.7"/>
+      <circle cx="12" cy="5.4" r="1.3" fill="#E33B3B"/>
+    </symbol>
+    <symbol id="ic-shopping" viewBox="0 0 24 24">
+      <path d="M5.5 8h13l-1.2 12.5H6.7z" fill="#BDE8C9" stroke="#4A3F35" stroke-width="1.9" stroke-linejoin="round"/>
+      <path d="M9 10V6.5a3 3 0 0 1 6 0V10" fill="none" stroke="#4A3F35" stroke-width="1.9"/>
+      <circle cx="9" cy="10.5" r="1.1" fill="#4A3F35"/><circle cx="15" cy="10.5" r="1.1" fill="#4A3F35"/>
+    </symbol>
+    <symbol id="ic-healthy" viewBox="0 0 24 24">
+      <path d="M5.5 19C5.5 11 11 5 19.5 4.5c.3 8.5-5 14-13 14.5" fill="#BDE8C9" stroke="#4A3F35" stroke-width="1.9" stroke-linejoin="round"/>
+      <path d="M5.5 19C9 15 13 10.5 18 6" fill="none" stroke="#4A3F35" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-drinks" viewBox="0 0 24 24">
+      <path d="M15 8.5 18.5 3" stroke="#E33B3B" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M6.5 9h11l-1.4 11.5H7.9z" fill="#FFD6E0" stroke="#4A3F35" stroke-width="1.9" stroke-linejoin="round"/>
+      <path d="M6 9h12" stroke="#4A3F35" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="10.4" cy="14.6" r="1.3" fill="#4A3F35"/><circle cx="13.8" cy="16.8" r="1.3" fill="#4A3F35"/>
+    </symbol>
+    <symbol id="ic-fun" viewBox="0 0 24 24">
+      <path d="M12 3.2l2.6 5.7 6.2.7-4.6 4.2 1.2 6.1L12 16.9l-5.4 3-1.2-6.1L.8 9.6l6.2-.7z" transform="translate(0.8 0) scale(0.95)" fill="#FFE29A" stroke="#4A3F35" stroke-width="1.8" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-bills" viewBox="0 0 24 24">
+      <path d="M6.5 3h11v17.2l-1.8-1.5-1.9 1.5L12 18.7l-1.8 1.5-1.9-1.5-1.8 1.5z" fill="#FFFDF8" stroke="#4A3F35" stroke-width="1.9" stroke-linejoin="round"/>
+      <path d="M9.3 8h5.4M9.3 11.2h5.4M9.3 14.4h3.4" stroke="#4A3F35" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- Row action + tab icons -->
+    <symbol id="ic-edit" viewBox="0 0 24 24">
+      <path d="M14.5 4.2l5.3 5.3L9.4 19.9H4v-5.4z" fill="#FFD6E0" stroke="#4A3F35" stroke-width="1.9" stroke-linejoin="round"/>
+      <path d="M12.8 5.9l5.3 5.3" stroke="#4A3F35" stroke-width="1.9"/>
+    </symbol>
+    <symbol id="ic-delete" viewBox="0 0 24 24">
+      <path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13.5h9l1-13.5" fill="none" stroke="#4A3F35" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M10 11v6M14 11v6" stroke="#E33B3B" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-add" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="#FFD6E0" stroke="#4A3F35" stroke-width="2"/>
+      <path d="M12 7.5v9M7.5 12h9" stroke="#4A3F35" stroke-width="2.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-history" viewBox="0 0 24 24">
+      <circle cx="5" cy="6" r="1.7" fill="#E33B3B"/><circle cx="5" cy="12" r="1.7" fill="#E33B3B"/><circle cx="5" cy="18" r="1.7" fill="#E33B3B"/>
+      <path d="M9.5 6h10M9.5 12h10M9.5 18h6.5" stroke="#4A3F35" stroke-width="2.2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-chart" viewBox="0 0 24 24">
+      <rect x="4.5" y="12" width="4" height="7" rx="1.2" fill="#FFB5A7" stroke="#4A3F35" stroke-width="1.8"/>
+      <rect x="10" y="6" width="4" height="13" rx="1.2" fill="#FFE29A" stroke="#4A3F35" stroke-width="1.8"/>
+      <rect x="15.5" y="9" width="4" height="10" rx="1.2" fill="#BDE8C9" stroke="#4A3F35" stroke-width="1.8"/>
+    </symbol>
+    <symbol id="ic-plus" viewBox="0 0 24 24">
+      <path d="M12 5v14M5 12h14" stroke="#FFF8F0" stroke-width="3.2" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- PIN gate (casual privacy only; see README) -->
+<section class="pin-gate" id="pinGate" aria-label="Unlock My Money">
+  <div class="pin-inner">
+    <div class="pin-puff" aria-hidden="true"><svg viewBox="0 0 120 112"><use href="#puff"></use></svg></div>
+    <h1>My Money</h1>
+    <p class="pin-sub">Enter your PIN to open your notebook</p>
+    <form id="pinForm" novalidate>
+      <div class="pin-field" id="pinField">
+        <label class="sr-only" for="pinInput">PIN (4 to 6 digits)</label>
+        <input id="pinInput" type="password" inputmode="numeric" autocomplete="off"
+               maxlength="6" placeholder="••••••" aria-describedby="pinHint">
+      </div>
+      <p class="pin-hint" id="pinHint" role="alert"></p>
+      <button class="pin-unlock" type="submit">Unlock</button>
+    </form>
+    <p class="pin-note">Your entries live only on this phone.<br>Export a backup from History now and then.</p>
+  </div>
+</section>
+
+<div class="app" id="appShell" hidden>
+
+  <header class="top">
+    <span class="app-badge" aria-hidden="true"><svg viewBox="0 0 120 112"><use href="#puff"></use></svg></span>
+    <div class="title-block">
+      <h1 class="site-title">My Money</h1>
+      <div class="head-pills">
+        <span class="head-pill">Today</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="month-strip" aria-label="This month total">
+    <span class="ms-text">
+      <span class="ms-label" id="monthLabel">This month</span>
+      <span class="ms-amount num">฿<span class="js-month-total">0</span></span>
+    </span>
+    <span class="ms-puff" aria-hidden="true"><svg viewBox="0 0 120 112"><use href="#puff"></use></svg></span>
+  </div>
+
+  <main>
+    <!-- ================= ADD ================= -->
+    <section data-panel="add" aria-label="Add expense">
+      <div class="add-grid">
+        <form class="card" id="expenseForm" novalidate>
+          <span class="tape" aria-hidden="true"></span>
+          <h2 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Add an expense</h2>
+
+          <label class="field-label" for="amountInput">How much?</label>
+          <div class="amount-field" id="amountField">
+            <span class="baht" aria-hidden="true">฿</span>
+            <input id="amountInput" type="text" inputmode="decimal" autocomplete="off"
+                   placeholder="0" aria-describedby="amountHint">
+          </div>
+          <p id="amountHint" role="alert"></p>
+
+          <div class="name-field">
+            <label class="field-label" for="nameInput">What was it?</label>
+            <input id="nameInput" type="text" autocomplete="off" placeholder="e.g. ice cream">
+          </div>
+
+          <div class="cat-label-row">
+            <span class="field-label" id="catLabel">Category</span>
+            <div class="cat-grid" role="group" aria-labelledby="catLabel">
+              <button type="button" class="cat-chip" data-cat="Food" aria-pressed="true"><svg aria-hidden="true"><use href="#ic-food"></use></svg>Food</button>
+              <button type="button" class="cat-chip" data-cat="Dessert / Sweet" aria-pressed="false"><svg aria-hidden="true"><use href="#ic-dessert"></use></svg>Dessert / Sweet</button>
+              <button type="button" class="cat-chip" data-cat="Taxi" aria-pressed="false"><svg aria-hidden="true"><use href="#ic-taxi"></use></svg>Taxi</button>
+              <button type="button" class="cat-chip" data-cat="Travel" aria-pressed="false"><svg aria-hidden="true"><use href="#ic-travel"></use></svg>Travel</button>
+              <button type="button" class="cat-chip" data-cat="Shopping" aria-pressed="false"><svg aria-hidden="true"><use href="#ic-shopping"></use></svg>Shopping</button>
+              <button type="button" class="cat-chip" data-cat="Healthy" aria-pressed="false"><svg aria-hidden="true"><use href="#ic-healthy"></use></svg>Healthy</button>
+              <button type="button" class="cat-chip" data-cat="Drinks" aria-pressed="false"><svg aria-hidden="true"><use href="#ic-drinks"></use></svg>Drinks</button>
+              <button type="button" class="cat-chip" data-cat="Fun" aria-pressed="false"><svg aria-hidden="true"><use href="#ic-fun"></use></svg>Fun</button>
+              <button type="button" class="cat-chip" data-cat="Bills" aria-pressed="false"><svg aria-hidden="true"><use href="#ic-bills"></use></svg>Bills</button>
+            </div>
+          </div>
+
+          <div class="editing-bar" id="editingBar" hidden>
+            <span>Editing an item from this phone…</span>
+            <button type="button" id="cancelEdit">Cancel</button>
+          </div>
+
+          <button class="submit-btn" id="submitBtn" type="submit">
+            <svg aria-hidden="true"><use href="#ic-plus"></use></svg><span id="submitLabel">Add expense</span>
+          </button>
+        </form>
+
+        <section class="card" id="todayCard" aria-labelledby="todayHeading">
+          <span class="tape butter" aria-hidden="true"></span>
+          <div class="today-head">
+            <h2 id="todayHeading">Today</h2>
+            <span class="today-total num">฿<span id="todayTotal">0</span></span>
+          </div>
+          <p class="sub">Newest first</p>
+          <ul class="expense-list" id="todayList"></ul>
+          <div class="list-empty" id="todayEmpty" hidden>
+            <span class="empty-glow" aria-hidden="true"><svg viewBox="0 0 40 56"><use href="#glow-figure"></use></svg></span>
+            Nothing added yet today — your first one goes up above.
+          </div>
+          <p class="list-foot">New expenses you add pop in here and save straight away on this phone.</p>
+        </section>
+      </div>
+    </section>
+
+    <!-- ================= HISTORY ================= -->
+    <section data-panel="history" aria-label="History" hidden>
+      <div class="view-narrow">
+        <div class="view-head">
+          <h2>History</h2>
+          <p class="sub">Newest first · pencil edits items saved on this phone</p>
+        </div>
+        <div class="summary-row">
+          <div class="mini-stat"><span class="ms-l" id="histMonthLabel">This month</span><span class="ms-v num">฿<span class="js-month-total">0</span></span></div>
+          <div class="mini-stat"><span class="ms-l">Entries saved</span><span class="ms-v num" id="histEntryCount">0</span></div>
+        </div>
+        <div class="backup-row">
+          <button type="button" class="backup-btn" id="exportBtn">Export backup</button>
+          <button type="button" class="backup-btn" id="importBtn">Import backup</button>
+          <input type="file" id="importFile" accept="application/json,.json" hidden>
+        </div>
+        <div class="import-confirm" id="importConfirm" hidden>
+          <p id="importConfirmText">Import this backup?</p>
+          <div class="import-confirm-btns">
+            <button type="button" class="primary" id="importReplace">Replace current</button>
+            <button type="button" id="importMerge">Merge</button>
+            <button type="button" id="importCancel">Cancel</button>
+          </div>
+        </div>
+        <p class="backup-note">Tip: export a backup once a month — entries saved only on this phone aren't backed up anywhere else.</p>
+
+        <div id="historyGroups"></div>
+        <div class="list-empty" id="historyEmpty" hidden>
+          <span class="empty-glow" aria-hidden="true"><svg viewBox="0 0 40 56"><use href="#glow-figure"></use></svg></span>
+          Nothing here yet — add your first expense from the Add tab.
+        </div>
+
+        <p class="status-note" id="statusNote" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- ================= CHART ================= -->
+    <section data-panel="chart" aria-label="Chart" hidden>
+      <div class="view-narrow">
+        <div class="view-head">
+          <h2>Chart</h2>
+          <p class="sub" id="chartRangeLabel">From your sheet</p>
+        </div>
+        <div class="summary-row">
+          <div class="mini-stat"><span class="ms-l" id="chartMonthLabel">This month</span><span class="ms-v num">฿<span class="js-month-total">0</span></span></div>
+          <div class="mini-stat"><span class="ms-l">Biggest category</span><span class="ms-v" style="font-size:1.02rem" id="chartTopCategory">—</span></div>
+        </div>
+
+        <div class="list-empty" id="chartEmpty" style="margin-top:20px" hidden>
+          <span class="empty-glow" aria-hidden="true"><svg viewBox="0 0 40 56"><use href="#glow-figure"></use></svg></span>
+          No expenses yet — your charts will pop up here once you add a few.
+        </div>
+
+        <section class="card" id="monthlyCard" aria-labelledby="monthlyHeading" style="margin-top:20px">
+          <span class="tape mint" aria-hidden="true"></span>
+          <h2 id="monthlyHeading">By month</h2>
+          <p class="sub">Every month in the snapshot</p>
+          <div class="month-bars" id="monthlyBars" role="img" aria-label="Monthly totals bar chart"></div>
+        </section>
+
+        <section class="card" id="chartCatsCard" aria-labelledby="chartCatsHeading" style="margin-top:20px">
+          <span class="tape butter" aria-hidden="true"></span>
+          <span class="glow-peek glow-cats" aria-hidden="true"><svg viewBox="0 0 40 56"><use href="#glow-figure"></use></svg></span>
+          <h2 id="chartCatsHeading">By category</h2>
+          <p class="sub" id="chartCatSub">Sorted high to low</p>
+          <div class="cat-list" id="chartCatList"></div>
+        </section>
+
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mock-note">My Money · snapshot from your sheet · new items save on this phone</footer>
+</div>
+
+<!-- Bottom tabs -->
+<nav class="tabbar" id="tabBar" aria-label="Main" hidden>
+  <button type="button" class="tab-btn" data-tab="add" aria-current="page">
+    <svg aria-hidden="true"><use href="#ic-add"></use></svg><span>Add</span>
+  </button>
+  <button type="button" class="tab-btn" data-tab="history">
+    <svg aria-hidden="true"><use href="#ic-history"></use></svg><span>History</span>
+  </button>
+  <button type="button" class="tab-btn" data-tab="chart">
+    <svg aria-hidden="true"><use href="#ic-chart"></use></svg><span>Chart</span>
+  </button>
+</nav>
+
+<!-- Reaction overlay: remote meme gif when it loads, original SVG face as fallback -->
+<div class="reaction-overlay" id="reactionOverlay" hidden role="alertdialog" aria-label="Expense reaction">
+  <div class="reaction-card" id="reactionCard">
+    <div class="reaction-media" id="reactionMedia">
+      <svg class="reaction-face" viewBox="0 0 200 200" aria-hidden="true"><use id="reactionUse" href="#face-tongue"></use></svg>
+      <img class="reaction-gif" id="reactionGif" alt="" hidden draggable="false">
+    </div>
+    <p class="reaction-caption" id="reactionCaption"></p>
+    <p class="swipe-hint">swipe to close</p>
+    <button type="button" class="close-pill" id="reactionClose">Close</button>
+    <p class="gif-credit" id="gifCredit" hidden>via GIPHY</p>
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* =====================================================================
+     OWNER-EDITABLE CONFIG
+     Remote meme GIFs are hotlinked (streamed from Giphy, never copied
+     into this repo). Add more URLs to these arrays any time; the app
+     rotates through them. If a remote gif fails to load, the original
+     SVG faces further down automatically take over as fallback.
+     ===================================================================== */
+  var SWEET_MEMES = [
+    // nubcat "No Way What" silly cat
+    'https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExN3BrZHk5cW5leHBlcXduYmUwMGFvYXZnaWRmNHY1ZmdwMDBzejRkNSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/eB3wfO9Ayp89yfmPMJ/giphy.gif'
+  ];
+  var HEALTHY_MEMES = [
+    // "Hype Dancing" GIF
+    'https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExaHJ5emI5eGs4YngydHhqazhmbGlsM282ejVnYmEzNHZudW9oMHI1OSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/RH0lqtRAp2wSscnlIj/giphy.gif'
+  ];
+
+  /* Keyword triggers (matched case-insensitively against the name field,
+     English + Thai). The category chip Dessert / Sweet or Healthy also
+     triggers. Matched against the NAME first. */
+  var SWEET_KEYWORDS = ['ice cream', 'ไอติม', 'froyo', 'frozen yogurt', 'cake', 'เค้ก', 'candy',
+    'chocolate', 'ช็อกโกแลต', 'donut', 'cookie', 'sweet', 'dessert', 'bubble tea', 'ชานมไข่มุก',
+    'kfc', "mcdonald's", 'mcdonald', 'แมคโดนัลด์', 'fries', 'เฟรนช์ฟรายส์', 'burger'];
+  var HEALTHY_KEYWORDS = ['salad', 'สลัด', 'fruit', 'ผลไม้', 'vegetable', 'vegetables', 'ผัก', 'healthy'];
+
+  /* Screenshot/test aids (URL params):
+       ?forceMeme=1          always show the meme when an item triggers
+       ?seed=<n>             deterministic ~50% gate (mulberry32) for tests
+       ?freezeMeme=<index>   hold sweet meme gif #index open for a capture
+       ?freezeMeme=healthy   hold the healthy meme gif open for a capture
+       ?freeze=dessert|dog|zoom|healthy|normal   hold an SVG face open   */
+  var urlParams = new URLSearchParams(window.location.search);
+  var forceMeme = ['1', 'true', 'yes'].indexOf((urlParams.get('forceMeme') || '').toLowerCase()) !== -1;
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  var seedParam = urlParams.get('seed');
+  var seededRng = (seedParam !== null && seedParam !== '' && isFinite(parseInt(seedParam, 10)))
+    ? mulberry32(parseInt(seedParam, 10) >>> 0) : null;
+  function rand01() { return seededRng ? seededRng() : Math.random(); }
+
+  /* ---------- state ----------
+     Her entries live only in this phone's localStorage
+     (kept across reloads; export backups from History to be safe). */
+  var localExpenses = [];
+  var currentMerged = [];
+  var viewMonthKey = '';
+  var selectedCat = 'Food';
+  var editingLocalId = null;
+  var editingOldAmount = 0;
+  var unhealthyCounter = 0;
+  var healthyCounter = 0;
+  var lastSummaryRow = null; // row to scroll to after a meme is dismissed
+  var LOCAL_KEY = 'my-money-her-v1';
+
+  var amountInput = document.getElementById('amountInput');
+  var nameInput = document.getElementById('nameInput');
+  var amountField = document.getElementById('amountField');
+  var amountHint = document.getElementById('amountHint');
+  var form = document.getElementById('expenseForm');
+  var submitLabel = document.getElementById('submitLabel');
+  var editingBar = document.getElementById('editingBar');
+  var todayList = document.getElementById('todayList');
+  var todayTotalEl = document.getElementById('todayTotal');
+  var todayEmptyEl = document.getElementById('todayEmpty');
+  var monthLabelEl = document.getElementById('monthLabel');
+  var historyGroupsEl = document.getElementById('historyGroups');
+  var historyEmptyEl = document.getElementById('historyEmpty');
+  var histMonthLabelEl = document.getElementById('histMonthLabel');
+  var histEntryCountEl = document.getElementById('histEntryCount');
+  var chartRangeLabelEl = document.getElementById('chartRangeLabel');
+  var chartMonthLabelEl = document.getElementById('chartMonthLabel');
+  var chartTopCategoryEl = document.getElementById('chartTopCategory');
+  var chartEmptyEl = document.getElementById('chartEmpty');
+  var monthlyCardEl = document.getElementById('monthlyCard');
+  var chartCatsCardEl = document.getElementById('chartCatsCard');
+  var monthlyBarsEl = document.getElementById('monthlyBars');
+  var chartCatListEl = document.getElementById('chartCatList');
+  var chartCatSubEl = document.getElementById('chartCatSub');
+  var pinGateEl = document.getElementById('pinGate');
+  var appShellEl = document.getElementById('appShell');
+  var tabBarEl = document.getElementById('tabBar');
+  var pinFormEl = document.getElementById('pinForm');
+  var pinInputEl = document.getElementById('pinInput');
+  var pinFieldEl = document.getElementById('pinField');
+  var pinHintEl = document.getElementById('pinHint');
+  var exportBtnEl = document.getElementById('exportBtn');
+  var importBtnEl = document.getElementById('importBtn');
+  var importFileEl = document.getElementById('importFile');
+  var importConfirmEl = document.getElementById('importConfirm');
+  var statusNote = document.getElementById('statusNote');
+  var overlay = document.getElementById('reactionOverlay');
+  var reactionCard = document.getElementById('reactionCard');
+  var reactionMedia = document.getElementById('reactionMedia');
+  var reactionUse = document.getElementById('reactionUse');
+  var reactionGif = document.getElementById('reactionGif');
+  var reactionCaption = document.getElementById('reactionCaption');
+  var gifCredit = document.getElementById('gifCredit');
+  var confettiBox = document.getElementById('confetti');
+
+  function fmtRow(n) {
+    var dec = Math.round(n) === n ? 0 : 2;
+    return n.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: 2 });
+  }
+  function fmtTotal(n) {
+    return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  /* ---------- data layer: sheet snapshot + this-phone entries ---------- */
+  var MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'];
+  var MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function todayLocalStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function monthLabel(key) {
+    if (!key) return 'This month';
+    var y = parseInt(key.slice(0, 4), 10);
+    var m = parseInt(key.slice(5, 7), 10);
+    return MONTH_NAMES[m - 1] + ' ' + y;
+  }
+  function fmtDateLabel(iso) {
+    var m = parseInt(iso.slice(5, 7), 10);
+    return parseInt(iso.slice(8, 10), 10) + ' ' + MONTH_SHORT[m - 1];
+  }
+  function loadLocal() {
+    try {
+      var raw = window.localStorage.getItem(LOCAL_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      localExpenses = Array.isArray(arr) ? arr.filter(function (e) {
+        return e && typeof e.description === 'string' && isFinite(parseFloat(e.amount));
+      }) : [];
+    } catch (e) { localExpenses = []; }
+  }
+  function saveLocal() {
+    try { window.localStorage.setItem(LOCAL_KEY, JSON.stringify(localExpenses)); } catch (e) {}
+  }
+  function expKey(e) {
+    return [e.date, String(e.description || '').trim().toLowerCase(),
+      Number(e.amount).toFixed(2)].join('|');
+  }
+  function mergeExpenses() {
+    var out = [];
+    localExpenses.forEach(function (le) {
+      out.push(Object.assign({}, le, { source: 'local' }));
+    });
+    out.sort(function (a, b) { return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
+    return out;
+  }
+  function sumWhere(list, pred) {
+    var t = 0;
+    list.forEach(function (e) { if (pred(e)) t += Number(e.amount) || 0; });
+    return t;
+  }
+  function determineViewMonth(list) {
+    var current = todayLocalStr().slice(0, 7);
+    var hasCurrent = list.some(function (e) { return e.date.slice(0, 7) === current; });
+    if (hasCurrent || !list.length) return current;
+    var latest = list[list.length - 1].date;
+    return latest.slice(0, 7);
+  }
+  function chartCategoryOf(exp) {
+    return exp.category || 'Other';
+  }
+  function postAppend(le) {
+    var endpoint = (window.MY_MONEY_CONFIG && window.MY_MONEY_CONFIG.APPEND_ENDPOINT_URL) || '';
+    if (!endpoint) return;
+    try {
+      fetch(endpoint, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify({
+          date: le.date,
+          description: le.description,
+          category: le.category,
+          amount: le.amount,
+          paidBy: 'Me',
+          note: 'Entered via My Money website'
+        })
+      }).catch(function () {});
+    } catch (e) { /* phone-local copy already saved */ }
+  }
+
+  /* ---------- rendering ---------- */
+  function buildExpRow(exp) {
+    var li = document.createElement('li');
+    li.className = 'exp-row';
+    li.setAttribute('data-name', exp.description || '');
+    li.setAttribute('data-amount', String(exp.amount));
+    li.setAttribute('data-cat', exp.category || '');
+    li.setAttribute('data-source', exp.source);
+    if (exp.localId) li.setAttribute('data-local-id', exp.localId);
+
+    var main = document.createElement('span');
+    main.className = 'exp-main';
+    var nameEl = document.createElement('span');
+    nameEl.className = 'exp-name';
+    nameEl.textContent = exp.description || '—';
+    main.appendChild(nameEl);
+    if (exp.category) {
+      var catEl = document.createElement('span');
+      catEl.className = 'exp-cat';
+      catEl.textContent = exp.category;
+      main.appendChild(catEl);
+    }
+    li.appendChild(main);
+
+    var amt = document.createElement('span');
+    amt.className = 'exp-amount num';
+    amt.textContent = '฿' + fmtRow(Number(exp.amount) || 0);
+    li.appendChild(amt);
+
+    if (exp.source === 'local') {
+      var actions = document.createElement('span');
+      actions.className = 'row-actions';
+      var editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'icon-btn';
+      editBtn.setAttribute('data-edit', '');
+      editBtn.setAttribute('aria-label', 'Edit ' + (exp.description || 'item'));
+      editBtn.innerHTML = '<svg aria-hidden="true"><use href="#ic-edit"></use></svg>';
+      var delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'icon-btn danger';
+      delBtn.setAttribute('data-delete', '');
+      delBtn.setAttribute('aria-label', 'Delete ' + (exp.description || 'item'));
+      delBtn.innerHTML = '<svg aria-hidden="true"><use href="#ic-delete"></use></svg>';
+      actions.appendChild(editBtn);
+      actions.appendChild(delBtn);
+      li.appendChild(actions);
+    }
+    return li;
+  }
+
+  function renderToday(list) {
+    var tdy = todayLocalStr();
+    var rows = list.filter(function (e) { return e.date === tdy; }).reverse();
+    todayList.innerHTML = '';
+    rows.forEach(function (e) { todayList.appendChild(buildExpRow(e)); });
+    if (todayTotalEl) todayTotalEl.textContent = fmtRow(sumWhere(rows, function () { return true; }));
+    if (todayEmptyEl) todayEmptyEl.hidden = rows.length !== 0;
+  }
+
+  function renderHistory(list) {
+    if (histMonthLabelEl) histMonthLabelEl.textContent = monthLabel(viewMonthKey);
+    if (histEntryCountEl) histEntryCountEl.textContent = String(list.length);
+    var byDate = {};
+    var dates = [];
+    list.forEach(function (e) {
+      if (!byDate[e.date]) { byDate[e.date] = []; dates.push(e.date); }
+      byDate[e.date].push(e);
+    });
+    dates.sort().reverse();
+    historyGroupsEl.innerHTML = '';
+    dates.forEach(function (d) {
+      var group = document.createElement('div');
+      group.className = 'day-group';
+      var head = document.createElement('h3');
+      head.className = 'day-head';
+      head.textContent = fmtDateLabel(d);
+      group.appendChild(head);
+      var ul = document.createElement('ul');
+      ul.className = 'expense-list';
+      byDate[d].slice().reverse().forEach(function (e) { ul.appendChild(buildExpRow(e)); });
+      group.appendChild(ul);
+      historyGroupsEl.appendChild(group);
+    });
+    if (historyEmptyEl) historyEmptyEl.hidden = dates.length !== 0;
+  }
+
+  var CHART_COLORS = ['#FFB5A7', '#FFD6E0', '#BDE8C9', '#FFE29A'];
+  function renderChart(list) {
+    var isEmptyChart = list.length === 0;
+    if (chartEmptyEl) chartEmptyEl.hidden = !isEmptyChart;
+    if (monthlyCardEl) monthlyCardEl.hidden = isEmptyChart;
+    if (chartCatsCardEl) chartCatsCardEl.hidden = isEmptyChart;
+    if (list.length) {
+      chartRangeLabelEl.textContent =
+        fmtDateLabel(list[0].date) + ' – ' + fmtDateLabel(list[list.length - 1].date) +
+        ' · ' + list.length + ' expenses';
+    } else {
+      chartRangeLabelEl.textContent = 'From your sheet';
+    }
+    if (chartMonthLabelEl) chartMonthLabelEl.textContent = monthLabel(viewMonthKey);
+
+    // Monthly bars (all months in the merged data, latest six).
+    var byMonth = {};
+    var monthKeys = [];
+    list.forEach(function (e) {
+      var k = e.date.slice(0, 7);
+      if (!byMonth[k]) { byMonth[k] = 0; monthKeys.push(k); }
+      byMonth[k] += Number(e.amount) || 0;
+    });
+    monthKeys.sort();
+    var showMonths = monthKeys.slice(-6);
+    var maxMonth = 0;
+    showMonths.forEach(function (k) { if (byMonth[k] > maxMonth) maxMonth = byMonth[k]; });
+    monthlyBarsEl.innerHTML = '';
+    showMonths.forEach(function (k, i) {
+      var v = byMonth[k];
+      var bar = document.createElement('div');
+      bar.className = 'mbar';
+      var val = document.createElement('span');
+      val.className = 'mbar-val num';
+      val.textContent = v >= 1000 ? (Math.round(v / 100) / 10) + 'k' : fmtRow(v);
+      var col = document.createElement('span');
+      col.className = 'mbar-col';
+      col.style.height = (maxMonth ? Math.max(4, Math.round(v / maxMonth * 100)) : 4) + '%';
+      var isLatest = k === showMonths[showMonths.length - 1];
+      col.style.background = isLatest
+        ? 'linear-gradient(180deg,#E33B3B,#FFB5A7)' : CHART_COLORS[i % CHART_COLORS.length];
+      var lab = document.createElement('span');
+      lab.className = 'mbar-lab';
+      lab.textContent = MONTH_SHORT[parseInt(k.slice(5, 7), 10) - 1];
+      bar.appendChild(val); bar.appendChild(col); bar.appendChild(lab);
+      monthlyBarsEl.appendChild(bar);
+    });
+    monthlyBarsEl.setAttribute('aria-label', showMonths.map(function (k) {
+      return monthLabel(k) + ': ' + fmtRow(byMonth[k]) + ' baht';
+    }).join('. '));
+
+    // Category bars for the viewed month.
+    var monthRows = list.filter(function (e) { return e.date.slice(0, 7) === viewMonthKey; });
+    var byCat = {};
+    monthRows.forEach(function (e) {
+      var c = chartCategoryOf(e);
+      byCat[c] = (byCat[c] || 0) + (Number(e.amount) || 0);
+    });
+    var catKeys = Object.keys(byCat).sort(function (a, b) { return byCat[b] - byCat[a]; });
+    var maxCat = catKeys.length ? byCat[catKeys[0]] : 0;
+    chartCatSubEl.textContent = monthLabel(viewMonthKey) + ' · sorted high to low';
+    chartCatListEl.innerHTML = '';
+    catKeys.forEach(function (c, i) {
+      var row = document.createElement('div');
+      row.className = 'cat-row';
+      var nm = document.createElement('span');
+      nm.className = 'cat-name'; nm.textContent = c;
+      var track = document.createElement('span'); track.className = 'cat-track';
+      var fill = document.createElement('span');
+      fill.className = 'cat-fill';
+      fill.style.width = (maxCat ? Math.max(2, byCat[c] / maxCat * 100) : 2) + '%';
+      fill.style.background = i === 0
+        ? 'linear-gradient(90deg,#E33B3B,#FFB5A7)' : CHART_COLORS[i % CHART_COLORS.length];
+      track.appendChild(fill);
+      var amt = document.createElement('span');
+      amt.className = 'cat-amount num'; amt.textContent = fmtRow(byCat[c]);
+      row.appendChild(nm); row.appendChild(track); row.appendChild(amt);
+      chartCatListEl.appendChild(row);
+    });
+    if (chartTopCategoryEl) {
+      chartTopCategoryEl.textContent = catKeys.length
+        ? catKeys[0] + ' · ' + fmtRow(byCat[catKeys[0]]) : '—';
+    }
+  }
+
+  function renderAll() {
+    currentMerged = mergeExpenses();
+    viewMonthKey = determineViewMonth(currentMerged);
+    var monthTotal = sumWhere(currentMerged, function (e) { return e.date.slice(0, 7) === viewMonthKey; });
+    Array.prototype.forEach.call(document.querySelectorAll('.js-month-total'), function (el) {
+      el.textContent = fmtTotal(monthTotal);
+    });
+    if (monthLabelEl) monthLabelEl.textContent = monthLabel(viewMonthKey);
+    renderToday(currentMerged);
+    renderHistory(currentMerged);
+    renderChart(currentMerged);
+  }
+
+  /* ---------- tabs ---------- */
+  var tabBtns = Array.prototype.slice.call(document.querySelectorAll('.tab-btn[data-tab]'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('[data-panel]'));
+  function setView(name) {
+    panels.forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== name; });
+    tabBtns.forEach(function (b) {
+      if (b.getAttribute('data-tab') === name) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
+    });
+    try { history.replaceState(null, '', '#' + name); } catch (e) {}
+    window.scrollTo(0, 0);
+  }
+  tabBtns.forEach(function (b) {
+    b.addEventListener('click', function () { setView(b.getAttribute('data-tab')); });
+  });
+
+  /* ---------- category chips ---------- */
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.cat-chip[data-cat]'));
+  function selectCat(cat) {
+    selectedCat = cat;
+    chips.forEach(function (c) {
+      c.setAttribute('aria-pressed', String(c.getAttribute('data-cat') === cat));
+    });
+  }
+  chips.forEach(function (c) {
+    c.addEventListener('click', function () { selectCat(c.getAttribute('data-cat')); });
+  });
+
+  /* ---------- reaction classification ----------
+     Name-field keywords are checked first (case-insensitive); the
+     category chip also triggers. Only triggered items can pop a meme,
+     and even then only about half the time (see memeGate). */
+  function containsAny(text, words) {
+    for (var i = 0; i < words.length; i++) if (text.indexOf(words[i].toLowerCase()) !== -1) return true;
+    return false;
+  }
+  function classify(name, cat) {
+    var n = (name || '').toLowerCase();
+    if (containsAny(n, SWEET_KEYWORDS)) return 'unhealthy';
+    if (containsAny(n, HEALTHY_KEYWORDS)) return 'healthy';
+    if (cat === 'Dessert / Sweet') return 'unhealthy';
+    if (cat === 'Healthy') return 'healthy';
+    return 'normal';
+  }
+  function memeGate(kind) {
+    if (kind === 'normal') return false;
+    if (forceMeme) return true;
+    return rand01() < 0.5;
+  }
+
+  /* ---------- synthesized sounds (WebAudio, fails silently) ---------- */
+  var audioCtx = null;
+  function getAudio() {
+    try {
+      if (!audioCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') {
+        var p = audioCtx.resume();
+        if (p && p.catch) p.catch(function () {});
+      }
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+  function tone(opts) {
+    try {
+      var ctx = getAudio();
+      if (!ctx) return;
+      var t0 = ctx.currentTime + (opts.start || 0);
+      var dur = opts.dur || 0.2;
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = opts.type || 'sine';
+      osc.frequency.setValueAtTime(Math.max(opts.freqStart || 440, 1), t0);
+      if (opts.freqEnd && opts.freqEnd !== opts.freqStart) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(opts.freqEnd, 1), t0 + dur);
+      }
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(opts.vol || 0.15, t0 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      if (osc.type === 'sawtooth') {
+        var filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 900;
+        osc.connect(filter); filter.connect(gain);
+      } else {
+        osc.connect(gain);
+      }
+      gain.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.05);
+    } catch (e) { /* silent */ }
+  }
+  function playSound(kind) {
+    try {
+      if (kind === 'unhealthy') {
+        // pop, then a descending trombone-ish "faaah" slide, then a low blip
+        tone({ freqStart: 190, freqEnd: 520, type: 'sine', start: 0, dur: 0.12, vol: 0.18 });
+        tone({ freqStart: 640, freqEnd: 128, type: 'sawtooth', start: 0.12, dur: 0.68, vol: 0.11 });
+        tone({ freqStart: 125, freqEnd: 72, type: 'triangle', start: 0.82, dur: 0.2, vol: 0.14 });
+      } else if (kind === 'healthy') {
+        [659.25, 783.99, 1046.5].forEach(function (f, i) {
+          tone({ freqStart: f, type: 'triangle', start: i * 0.09, dur: 0.38, vol: 0.15 });
+        });
+      } else {
+        tone({ freqStart: 420, freqEnd: 150, type: 'sine', start: 0, dur: 0.13, vol: 0.17 });
+      }
+    } catch (e) { /* silent */ }
+  }
+
+  /* ---------- reaction overlay ---------- */
+  var UNHEALTHY_FACES = [
+    { id: 'face-tongue', caption: 'ICE CREAM?!' },
+    { id: 'face-dog', caption: 'really? dessert?' },
+    { id: 'face-zoom', caption: 'DESSERT!!!' }
+  ];
+  function makeConfetti() {
+    confettiBox.innerHTML = '';
+    var colors = ['#FFB5A7', '#FFD6E0', '#BDE8C9', '#FFE29A', '#E33B3B'];
+    for (var i = 0; i < 16; i++) {
+      var s = document.createElement('i');
+      s.style.left = (4 + Math.random() * 90) + '%';
+      s.style.background = colors[i % colors.length];
+      s.style.animationDelay = (Math.random() * 0.25) + 's';
+      confettiBox.appendChild(s);
+    }
+  }
+  /* The meme stays until dismissed (Close pill or swipe past ~90px).
+     The SVG face below is shown instantly; if the remote gif loads it
+     swaps in on top, and if it errors the SVG simply stays. */
+  var gifToken = 0;
+  function loadGif(url) {
+    var token = ++gifToken;
+    var img = reactionGif;
+    img.onload = function () {
+      if (token !== gifToken || overlay.hidden) return;
+      if (img.naturalWidth > 0) {
+        img.hidden = false;
+        reactionMedia.classList.add('has-gif');
+        gifCredit.hidden = false;
+      }
+    };
+    img.onerror = function () {
+      if (token !== gifToken) return;
+      img.hidden = true;
+      img.removeAttribute('src');
+      gifCredit.hidden = true;
+      reactionMedia.classList.remove('has-gif');
+    };
+    img.src = url;
+  }
+  function pickMeme(kind, gifIndex) {
+    if (kind === 'unhealthy') {
+      var faces = UNHEALTHY_FACES;
+      var face = faces[unhealthyCounter % faces.length];
+      unhealthyCounter++;
+      var si = (gifIndex !== null && gifIndex !== undefined)
+        ? ((gifIndex % SWEET_MEMES.length) + SWEET_MEMES.length) % SWEET_MEMES.length
+        : (unhealthyCounter - 1) % SWEET_MEMES.length;
+      return { faceId: face.id, caption: face.caption, gifUrl: SWEET_MEMES[si] };
+    }
+    var hi = (gifIndex !== null && gifIndex !== undefined)
+      ? ((gifIndex % HEALTHY_MEMES.length) + HEALTHY_MEMES.length) % HEALTHY_MEMES.length
+      : (healthyCounter++) % HEALTHY_MEMES.length;
+    return { faceId: 'face-healthy', caption: 'healthy & happy!', gifUrl: HEALTHY_MEMES[hi] };
+  }
+  function showOverlay(opts) {
+    reactionUse.setAttribute('href', '#' + opts.faceId);
+    overlay.querySelector('.reaction-face').setAttribute('viewBox', opts.faceId === 'puff' ? '0 0 120 112' : '0 0 200 200');
+    reactionCaption.textContent = opts.caption;
+    // Reset media to the SVG fallback while any gif is (re)loading.
+    gifToken++;
+    reactionGif.hidden = true;
+    reactionGif.removeAttribute('src');
+    gifCredit.hidden = true;
+    reactionMedia.classList.remove('has-gif');
+    if (opts.gifUrl) loadGif(opts.gifUrl);
+    overlay.classList.toggle('bounce', opts.kind === 'normal');
+    if (opts.kind === 'normal') makeConfetti(); else confettiBox.innerHTML = '';
+    reactionCard.classList.remove('settled', 'dragging', 'snap', 'dismissing');
+    reactionCard.style.transform = '';
+    reactionCard.style.opacity = '';
+    overlay.classList.toggle('frozen', !!opts.frozen);
+    overlay.hidden = false;
+    overlay.classList.remove('show');
+    void overlay.offsetWidth; // restart the whoosh animation
+    overlay.classList.add('show');
+    if (!opts.frozen) {
+      setTimeout(function () { reactionCard.classList.add('settled'); }, 600);
+    }
+    return opts.faceId;
+  }
+  function presentMeme(kind, opts) {
+    opts = opts || {};
+    if (kind === 'normal') {
+      return showOverlay({ kind: kind, faceId: 'puff', caption: 'Added!', frozen: !!opts.freeze });
+    }
+    var meme = pickMeme(kind, opts.gifIndex);
+    return showOverlay({
+      kind: kind, faceId: meme.faceId, caption: meme.caption,
+      gifUrl: meme.gifUrl, frozen: !!opts.freeze
+    });
+  }
+  function cleanupOverlay() {
+    gifToken++;
+    overlay.hidden = true;
+    overlay.classList.remove('show', 'frozen', 'bounce');
+    reactionCard.classList.remove('settled', 'dragging', 'snap', 'dismissing');
+    reactionCard.style.transform = '';
+    reactionCard.style.opacity = '';
+    reactionGif.hidden = true;
+    reactionGif.removeAttribute('src');
+    gifCredit.hidden = true;
+    reactionMedia.classList.remove('has-gif');
+    confettiBox.innerHTML = '';
+  }
+  function focusSummary() {
+    if (lastSummaryRow && document.contains(lastSummaryRow) && lastSummaryRow.closest('[data-panel="history"]')) {
+      setView('history');
+      lastSummaryRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else {
+      var card = document.getElementById('todayCard');
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    lastSummaryRow = null;
+  }
+  function dismissMeme(dir) {
+    if (overlay.hidden) return;
+    var sign = dir < 0 ? -1 : 1;
+    reactionCard.classList.remove('dragging', 'snap');
+    reactionCard.classList.add('settled', 'dismissing');
+    reactionCard.style.transform = 'translateY(' + (sign * 460) + 'px) rotate(' + (sign * 5) + 'deg)';
+    reactionCard.style.opacity = '0';
+    setTimeout(function () { cleanupOverlay(); focusSummary(); }, 340);
+  }
+  document.getElementById('reactionClose').addEventListener('click', function () { dismissMeme(1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !overlay.hidden) dismissMeme(1);
+  });
+
+  /* Swipe / drag to dismiss: the card follows the finger; releasing
+     past ~90px dismisses it, otherwise it snaps safely back. */
+  var dragStartY = null;
+  var dragDy = 0;
+  reactionCard.addEventListener('pointerdown', function (e) {
+    if (overlay.hidden) return;
+    if (e.target.closest && e.target.closest('button')) return;
+    dragStartY = e.clientY;
+    dragDy = 0;
+    reactionCard.classList.remove('snap', 'dismissing');
+    reactionCard.classList.add('settled', 'dragging');
+    try { reactionCard.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  reactionCard.addEventListener('pointermove', function (e) {
+    if (dragStartY === null) return;
+    dragDy = e.clientY - dragStartY;
+    reactionCard.style.transform = 'translateY(' + dragDy + 'px) rotate(' + (dragDy * 0.05) + 'deg)';
+  });
+  function endDrag() {
+    if (dragStartY === null) return;
+    var dy = dragDy;
+    dragStartY = null;
+    dragDy = 0;
+    reactionCard.classList.remove('dragging');
+    if (Math.abs(dy) > 90) {
+      dismissMeme(dy < 0 ? -1 : 1);
+    } else {
+      reactionCard.classList.add('snap');
+      reactionCard.style.transform = 'translateY(0px) rotate(0deg)';
+      setTimeout(function () {
+        reactionCard.classList.remove('snap');
+        reactionCard.style.transform = '';
+      }, 420);
+    }
+  }
+  reactionCard.addEventListener('pointerup', endDrag);
+  reactionCard.addEventListener('pointercancel', endDrag);
+
+  /* ---------- this-phone rows: edit / delete ---------- */
+  function cancelEdit() {
+    editingLocalId = null;
+    editingOldAmount = 0;
+    editingBar.hidden = true;
+    submitLabel.textContent = 'Add expense';
+  }
+  function startEdit(row) {
+    editingLocalId = row.getAttribute('data-local-id');
+    editingOldAmount = parseFloat(row.getAttribute('data-amount')) || 0;
+    amountInput.value = row.getAttribute('data-amount') || '';
+    nameInput.value = row.getAttribute('data-name') || '';
+    var cat = row.getAttribute('data-cat') || '';
+    var known = chips.some(function (c) { return c.getAttribute('data-cat') === cat; });
+    if (known) selectCat(cat);
+    editingBar.hidden = false;
+    submitLabel.textContent = 'Save changes';
+    setView('add');
+    amountHint.textContent = '';
+    setTimeout(function () { try { nameInput.focus({ preventScroll: true }); } catch (e) {} }, 60);
+  }
+  document.addEventListener('click', function (ev) {
+    if (!ev.target.closest) return;
+    var editBtn = ev.target.closest('[data-edit]');
+    var delBtn = ev.target.closest('[data-delete]');
+    if (editBtn) {
+      var row = editBtn.closest('.exp-row');
+      if (row && row.getAttribute('data-source') === 'local') startEdit(row);
+      return;
+    }
+    if (delBtn) {
+      var drow = delBtn.closest('.exp-row');
+      if (!drow) return;
+      var id = drow.getAttribute('data-local-id');
+      var nm = drow.getAttribute('data-name') || 'item';
+      for (var i = 0; i < localExpenses.length; i++) {
+        if (localExpenses[i].localId === id) { localExpenses.splice(i, 1); break; }
+      }
+      if (editingLocalId === id) cancelEdit();
+      saveLocal();
+      renderAll();
+      if (statusNote) statusNote.textContent = 'Deleted \u201c' + nm + '\u201d (this phone).';
+    }
+  });
+  document.getElementById('cancelEdit').addEventListener('click', function () {
+    cancelEdit();
+    amountInput.value = '';
+    nameInput.value = '';
+  });
+  /* ---------- submit ---------- */
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var raw = amountInput.value.replace(/[^\d.]/g, '');
+    var amount = parseFloat(raw);
+    if (!isFinite(amount) || amount <= 0) {
+      amountHint.textContent = 'Enter an amount first, then tap Add expense.';
+      amountField.classList.remove('shake');
+      void amountField.offsetWidth; // restart animation
+      amountField.classList.add('shake');
+      try { amountInput.focus(); } catch (e) {}
+      return;
+    }
+    amountHint.textContent = '';
+    var name = nameInput.value.trim() || selectedCat;
+
+    var kind = classify(nameInput.value.trim(), selectedCat);
+    var showMeme = memeGate(kind);
+
+    /* Apply the expense right away (under the overlay); the summary is
+       only scrolled into view after the meme is dismissed, or at once
+       when no meme triggers. */
+    var summaryLocalId;
+    if (editingLocalId) {
+      for (var i = 0; i < localExpenses.length; i++) {
+        if (localExpenses[i].localId === editingLocalId) {
+          localExpenses[i].description = name;
+          localExpenses[i].category = selectedCat;
+          localExpenses[i].amount = amount;
+          break;
+        }
+      }
+      summaryLocalId = editingLocalId;
+      cancelEdit();
+    } else {
+      var le = {
+        localId: 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+        date: todayLocalStr(),
+        description: name,
+        category: selectedCat,
+        amount: amount,
+        paidBy: 'Me',
+        source: 'local'
+      };
+      localExpenses.push(le);
+      summaryLocalId = le.localId;
+      postAppend(le);
+    }
+    saveLocal();
+    renderAll();
+    lastSummaryRow =
+      document.querySelector('#todayList [data-local-id="' + summaryLocalId + '"]') ||
+      document.querySelector('[data-panel="history"] [data-local-id="' + summaryLocalId + '"]');
+
+    if (showMeme) {
+      // Form squashes toward its centre, then the meme whooshes in
+      // synced with the pop/slide (or the healthy ding).
+      form.classList.add('collapsing');
+      setTimeout(function () {
+        playSound(kind);
+        presentMeme(kind);
+        form.classList.remove('collapsing');
+      }, 400);
+    } else {
+      playSound('normal');
+      setTimeout(focusSummary, 450);
+    }
+    amountInput.value = '';
+    nameInput.value = '';
+    try { amountInput.focus({ preventScroll: true }); } catch (e) {}
+  });
+
+  /* ---------- init ---------- */
+  loadLocal();
+  renderAll(); // this-phone entries paint instantly; sheet data follows
+  cancelEdit();
+  /* Entries live only in this phone's localStorage (see README for the
+     export/backup habit and the optional future sync endpoint). */
+
+  /* ---------- PIN gate (casual privacy only — see README) ----------
+     The PIN itself is never stored here, only its SHA-256 hash.
+     To change it: hash your new 4–6 digit PIN (e.g.
+     `printf %s 'YOURPIN' | shasum -a 256`) and replace PIN_HASH. */
+  var PIN_HASH = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';
+  var PIN_SESSION_KEY = 'my-money-her-unlocked';
+  function sha256Hex(text) {
+    try {
+      if (!window.crypto || !crypto.subtle) return Promise.resolve(null);
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
+        return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+          return ('00' + b.toString(16)).slice(-2);
+        }).join('');
+      });
+    } catch (e) { return Promise.resolve(null); }
+  }
+  function unlockApp() {
+    pinGateEl.hidden = true;
+    appShellEl.hidden = false;
+    tabBarEl.hidden = false;
+  }
+  function alreadyUnlocked() {
+    try { return window.sessionStorage.getItem(PIN_SESSION_KEY) === '1'; } catch (e) { return false; }
+  }
+  if (alreadyUnlocked()) {
+    unlockApp();
+  } else {
+    setTimeout(function () { try { pinInputEl.focus(); } catch (e) {} }, 80);
+  }
+  pinFormEl.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var pin = String(pinInputEl.value || '').trim();
+    function badPin(msg) {
+      pinHintEl.textContent = msg;
+      pinFieldEl.classList.remove('shake');
+      void pinFieldEl.offsetWidth;
+      pinFieldEl.classList.add('shake');
+      pinInputEl.value = '';
+      try { pinInputEl.focus(); } catch (e) {}
+    }
+    if (!/^\d{4,6}$/.test(pin)) { badPin('PIN is 4–6 digits.'); return; }
+    sha256Hex(pin).then(function (hex) {
+      if (hex && hex === PIN_HASH) {
+        try { window.sessionStorage.setItem(PIN_SESSION_KEY, '1'); } catch (e) {}
+        pinHintEl.textContent = '';
+        unlockApp();
+      } else if (!hex) {
+        badPin('Unlock needs a secure (https) page in this browser.');
+      } else {
+        badPin('Hmm, that PIN did not match — try again.');
+      }
+    });
+  });
+
+  /* ---------- backup export / import ---------- */
+  function setStatus(msg) { if (statusNote) statusNote.textContent = msg; }
+  function exportBackup() {
+    var payload = {
+      app: 'my-money-her',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      expenses: localExpenses
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'my-money-backup-' + todayLocalStr() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 4000);
+    setStatus('Backup exported (' + localExpenses.length + (localExpenses.length === 1 ? ' entry' : ' entries') + ').');
+  }
+  var pendingImport = null;
+  function sanitizeImport(data) {
+    var arr = Array.isArray(data) ? data : (data && Array.isArray(data.expenses) ? data.expenses : null);
+    if (!arr) return null;
+    var out = [];
+    arr.forEach(function (e) {
+      if (!e) return;
+      var date = String(e.date || '').trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+      var desc = String(e.description || '').trim();
+      if (!desc) return;
+      var amt = Number(e.amount);
+      if (!isFinite(amt) || amt <= 0) return;
+      var cat = String(e.category || 'Food').trim() || 'Food';
+      out.push({
+        localId: (typeof e.localId === 'string' && e.localId)
+          ? e.localId
+          : ('l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + out.length),
+        date: date,
+        description: desc.slice(0, 200),
+        category: cat.slice(0, 80),
+        amount: amt,
+        paidBy: 'Me',
+        source: 'local'
+      });
+    });
+    return out.length ? out : null;
+  }
+  function finishImport(mode) {
+    if (!pendingImport) return;
+    var incoming = pendingImport;
+    pendingImport = null;
+    importConfirmEl.hidden = true;
+    if (mode === 'replace') {
+      localExpenses = incoming;
+      setStatus('Backup imported — replaced with ' + incoming.length + (incoming.length === 1 ? ' entry' : ' entries') + '.');
+    } else {
+      var seen = {};
+      localExpenses.forEach(function (e) { seen[expKey(e)] = true; });
+      var added = 0;
+      incoming.forEach(function (e) {
+        var k = expKey(e);
+        if (seen[k]) return;
+        seen[k] = true;
+        localExpenses.push(e);
+        added++;
+      });
+      setStatus('Backup merged — ' + added + ' new ' + (added === 1 ? 'entry' : 'entries') + ' added.');
+    }
+    saveLocal();
+    renderAll();
+  }
+  exportBtnEl.addEventListener('click', exportBackup);
+  importBtnEl.addEventListener('click', function () { importFileEl.click(); });
+  importFileEl.addEventListener('change', function () {
+    var f = importFileEl.files && importFileEl.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var parsed = sanitizeImport(JSON.parse(String(reader.result || '')));
+        if (!parsed) { setStatus('That file is not a My Money backup.'); return; }
+        pendingImport = parsed;
+        document.getElementById('importConfirmText').textContent =
+          'Import ' + parsed.length + (parsed.length === 1 ? ' entry' : ' entries') +
+          '? Replace clears what is on this phone now; Merge adds the new ones (duplicates skipped).';
+        importConfirmEl.hidden = false;
+      } catch (e) {
+        setStatus('That file could not be read as a My Money backup.');
+      }
+    };
+    reader.readAsText(f);
+    importFileEl.value = '';
+  });
+  document.getElementById('importReplace').addEventListener('click', function () { finishImport('replace'); });
+  document.getElementById('importMerge').addEventListener('click', function () { finishImport('merge'); });
+  document.getElementById('importCancel').addEventListener('click', function () {
+    pendingImport = null;
+    importConfirmEl.hidden = true;
+    setStatus('Import cancelled.');
+  });
+  if ('serviceWorker' in navigator) {
+    try { navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {}
+  }
+
+  // Optional screenshot aids: ?freeze=dessert|dog|zoom|healthy|normal holds
+  // an original SVG face open; ?freezeMeme=<index>|healthy holds a remote
+  // meme gif open; ?view=history|chart opens that tab.
+  var startView = urlParams.get('view');
+  if (!startView && window.location.hash) {
+    var h = window.location.hash.replace('#', '');
+    if (h === 'add' || h === 'history' || h === 'chart') startView = h;
+  }
+  if (startView) setView(startView);
+
+  var freezeMeme = urlParams.get('freezeMeme');
+  var freeze = urlParams.get('freeze');
+  if (freezeMeme !== null && freezeMeme !== '') {
+    if (freezeMeme === 'healthy') {
+      presentMeme('healthy', { freeze: true, gifIndex: 0 });
+    } else if (freezeMeme.indexOf('healthy:') === 0) {
+      presentMeme('healthy', { freeze: true, gifIndex: parseInt(freezeMeme.slice(8), 10) || 0 });
+    } else if (freezeMeme === 'normal') {
+      presentMeme('normal', { freeze: true });
+    } else {
+      var memeIdx = parseInt(freezeMeme, 10);
+      presentMeme('unhealthy', { freeze: true, gifIndex: isFinite(memeIdx) ? memeIdx : 0 });
+    }
+  } else if (freeze) {
+    var frozenFace = null;
+    var fkind = 'normal';
+    if (freeze === 'dessert' || freeze === 'tongue') { fkind = 'unhealthy'; frozenFace = UNHEALTHY_FACES[0]; }
+    else if (freeze === 'dog') { fkind = 'unhealthy'; frozenFace = UNHEALTHY_FACES[1]; }
+    else if (freeze === 'zoom') { fkind = 'unhealthy'; frozenFace = UNHEALTHY_FACES[2]; }
+    else if (freeze === 'healthy') { fkind = 'healthy'; }
+    else if (freeze === 'normal') { fkind = 'normal'; }
+    if (fkind === 'unhealthy' && frozenFace) {
+      showOverlay({ kind: fkind, faceId: frozenFace.id, caption: frozenFace.caption, frozen: true });
+    } else if (fkind === 'healthy') {
+      showOverlay({ kind: fkind, faceId: 'face-healthy', caption: 'healthy & happy!', frozen: true });
+    } else {
+      showOverlay({ kind: fkind, faceId: 'puff', caption: 'Added!', frozen: true });
+    }
+  }
+})();
+</script>
+</body>
+</html>
