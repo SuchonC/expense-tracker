@@ -698,21 +698,51 @@
      SVG faces further down automatically take over as fallback.
      ===================================================================== */
   var SWEET_MEMES = [
-    // nubcat "No Way What" silly cat
-    'https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExN3BrZHk5cW5leHBlcXduYmUwMGFvYXZnaWRmNHY1ZmdwMDBzejRkNSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/eB3wfO9Ayp89yfmPMJ/giphy.gif'
+    // Existing nubcat GIF plus owner-submitted reaction candidates.
+    'https://media.giphy.com/media/eB3wfO9Ayp89yfmPMJ/giphy.gif',
+    'https://media.giphy.com/media/Wwn5NKv4At2CIc8XQa/giphy.gif',
+    'https://media.giphy.com/media/AAsj7jdrHjtp6/giphy.gif',
+    'https://media.giphy.com/media/0V4nSwzqk21e0fhcU2/giphy.gif',
+    'https://media.giphy.com/media/WRuBiZKB6xgsS9DrFA/giphy.gif',
+    'https://media.giphy.com/media/GAXXHdS0zXawVLOJLY/giphy.gif',
+    'https://media.giphy.com/media/D8qJlXpO3MVccXZ9mA/giphy.gif',
+    'https://media.giphy.com/media/TkWy9VCIKVjowuaBCm/giphy.gif',
+    'https://media.giphy.com/media/A3m2cNzaIX892aZRgF/giphy.gif'
   ];
   var HEALTHY_MEMES = [
-    // "Hype Dancing" GIF
-    'https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExaHJ5emI5eGs4YngydHhqazhmbGlsM282ejVnYmEzNHZudW9oMHI1OSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/RH0lqtRAp2wSscnlIj/giphy.gif'
+    // Existing "Hype Dancing" GIF plus owner-submitted candidates.
+    'https://media.giphy.com/media/RH0lqtRAp2wSscnlIj/giphy.gif',
+    'https://media.giphy.com/media/7vDoUoDZHoUQxMPkd7/giphy.gif',
+    'https://media.giphy.com/media/oQzmXr9FploiZmZshV/giphy.gif',
+    'https://media.giphy.com/media/WykUqckDqi95YIqtFZ/giphy.gif'
+  ];
+  var SHOPPING_MEMES = [
+    'https://media.giphy.com/media/AAsj7jdrHjtp6/giphy.gif',
+    'https://media.giphy.com/media/Wwn5NKv4At2CIc8XQa/giphy.gif',
+    'https://media.giphy.com/media/0V4nSwzqk21e0fhcU2/giphy.gif',
+    'https://media.giphy.com/media/WRuBiZKB6xgsS9DrFA/giphy.gif',
+    'https://media.giphy.com/media/GAXXHdS0zXawVLOJLY/giphy.gif',
+    'https://media.giphy.com/media/D8qJlXpO3MVccXZ9mA/giphy.gif',
+    'https://media.giphy.com/media/oxF3KKa1xBGTUNZTUe/giphy.gif',
+    'https://media.giphy.com/media/eyuFosy9AC5RDEzyQL/giphy.gif',
+    'https://media.giphy.com/media/A3m2cNzaIX892aZRgF/giphy.gif'
+  ];
+  var PRODUCT_MEME_TRIGGERS = [
+    { keywords: ['kfc'], gifUrl: 'https://media.giphy.com/media/in4t9IzuZKhqg/giphy.gif', caption: 'KFC?!' },
+    { keywords: ["mcdonald's", 'mcdonalds', 'mcdonald', 'แมคโดนัลด์'], gifUrl: 'https://media.giphy.com/media/FrjOBH3g84RYEq9NlG/giphy.gif', caption: "McDonald's?!" },
+    { keywords: ['mixue', 'มิกซู่'], gifUrl: 'https://media.giphy.com/media/UAjy1Qa1FVkGlhZzkp/giphy.gif', caption: 'Mixue?!' }
   ];
 
-  /* Keyword triggers (matched case-insensitively against the name field,
-     English + Thai). The category chip Dessert / Sweet or Healthy Food also
-     triggers. Matched against the NAME first. */
+  /* Keyword triggers are matched case-insensitively against the name field
+     (English + Thai). Exact product GIF mappings take priority; Dessert / Sweet
+     and Healthy Food keywords/categories remain supported. */
   var SWEET_KEYWORDS = ['ice cream', 'ไอติม', 'froyo', 'frozen yogurt', 'cake', 'เค้ก', 'candy',
     'chocolate', 'ช็อกโกแลต', 'donut', 'cookie', 'sweet', 'dessert', 'bubble tea', 'ชานมไข่มุก',
     'kfc', "mcdonald's", 'mcdonald', 'แมคโดนัลด์', 'fries', 'เฟรนช์ฟรายส์', 'burger'];
   var HEALTHY_KEYWORDS = ['salad', 'สลัด', 'fruit', 'ผลไม้', 'vegetable', 'vegetables', 'ผัก', 'healthy'];
+  var SHOPPING_KEYWORDS = ['shopping', 'purchase', 'bought', 'buy', 'clothes', 'clothing', 'shirt',
+    'shoes', 'sneakers', 'bag', 'makeup', 'cosmetics', 'skincare', 'book', 'toy', 'gift',
+    'ของใช้', 'เสื้อ', 'รองเท้า', 'กระเป๋า', 'ซื้อ', 'เครื่องสำอาง', 'สกินแคร์'];
 
   /* Screenshot/test aids (URL params):
        ?forceMeme=1          always show the meme when an item triggers
@@ -1072,7 +1102,6 @@
       if (b.getAttribute('data-tab') === name) b.setAttribute('aria-current', 'page');
       else b.removeAttribute('aria-current');
     });
-    try { history.replaceState(null, '', '#' + name); } catch (e) {}
     window.scrollTo(0, 0);
   }
   tabBtns.forEach(function (b) {
@@ -1580,12 +1609,8 @@
   // Optional screenshot aids: ?freeze=dessert|dog|zoom|healthy|normal holds
   // an original SVG face open; ?freezeMeme=<index>|healthy holds a remote
   // meme gif open; ?view=history|chart opens that tab.
-  var startView = urlParams.get('view');
-  if (!startView && window.location.hash) {
-    var h = window.location.hash.replace('#', '');
-    if (h === 'add' || h === 'history' || h === 'chart') startView = h;
-  }
-  if (startView) setView(startView);
+  // Always open on Add; tab selection is in-memory only, so a reload or
+  // fresh launch never strands her on a secondary screen.
 
   var freezeMeme = urlParams.get('freezeMeme');
   var freeze = urlParams.get('freeze');
