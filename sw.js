@@ -3,7 +3,7 @@
    falling back to the cached shell when offline. Bump CACHE when the
    shell files change. All paths are relative so this works under the
    GitHub Pages subpath (/expense-tracker/). */
-var CACHE = 'my-money-her-v2';
+var CACHE = 'my-money-her-v3';
 var SHELL = [
   './',
   'index.html',

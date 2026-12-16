@@ -11,7 +11,7 @@ Open it to the Add screen, add expenses, and browse them in History
 and Chart. Categories include Food, Dessert / Sweet, Taxi, Travel,
 Shopping, Healthy Food, Drinks, Fun, and Bills. All v3 fun remains:
 big category chips, silly meme
-reactions for sweet treats (about half the time), sounds, and
+reactions for sweet treats (about half the time), and
 swipe/Close to dismiss.
 
 ## A note on where the data lives (important)
@@ -79,11 +79,13 @@ profile switcher in the UI by design.
 
 ## Meme reactions
 
-Keyword lists (`SWEET_KEYWORDS`, `HEALTHY_KEYWORDS`, English + Thai)
-and the remote GIFs (`SWEET_MEMES`, `HEALTHY_MEMES`) live at the top
-of the script in `index.html` — edit those lists to taste. GIFs are
-hotlinked from Giphy (not copied into this repo); if one fails to
-load, an original SVG face takes over. A ~50% random gate decides
-whether a triggered item pops a meme at all (`?forceMeme=1` forces
-it for testing, `?seed=<n>` makes the gate deterministic,
+Keyword lists (`SWEET_KEYWORDS`, `HEALTHY_KEYWORDS`, `SHOPPING_KEYWORDS`, English + Thai)
+and reaction GIF arrays (`SWEET_MEMES`, `HEALTHY_MEMES`, `SHOPPING_MEMES`) live near the top
+of the script in `index.html`. To add a GIF, copy its Giphy ID into the matching array as
+`'https://media.giphy.com/media/ID/giphy.gif'`; the site hotlinks it rather than downloading
+or storing the file. Product-specific reaction mappings for KFC, McDonald's, and Mixue are
+in `PRODUCT_MEME_TRIGGERS`; edit those mappings to change the matching words, GIF URL, or
+caption. If any GIF fails to load, its original SVG face remains visible. The ~50% random
+gate is shared by dessert, healthy-food, shopping, and product reactions (`?forceMeme=1`
+forces a reaction for testing, `?seed=<n>` makes the gate deterministic, and
 `?freezeMeme=<index|healthy>` holds one open for screenshots).

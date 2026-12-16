@@ -693,9 +693,9 @@
   /* =====================================================================
      OWNER-EDITABLE CONFIG
      Remote meme GIFs are hotlinked (streamed from Giphy, never copied
-     into this repo). Add more URLs to these arrays any time; the app
-     rotates through them. If a remote gif fails to load, the original
-     SVG faces further down automatically take over as fallback.
+     into this repo). Add more URLs to the category arrays or product
+     mappings; category arrays rotate. If a remote GIF fails, the
+     original inline SVG face remains as fallback.
      ===================================================================== */
   var SWEET_MEMES = [
     // Existing nubcat GIF plus owner-submitted reaction candidates.
@@ -714,7 +714,8 @@
     'https://media.giphy.com/media/RH0lqtRAp2wSscnlIj/giphy.gif',
     'https://media.giphy.com/media/7vDoUoDZHoUQxMPkd7/giphy.gif',
     'https://media.giphy.com/media/oQzmXr9FploiZmZshV/giphy.gif',
-    'https://media.giphy.com/media/WykUqckDqi95YIqtFZ/giphy.gif'
+    'https://media.giphy.com/media/WykUqckDqi95YIqtFZ/giphy.gif',
+    'https://media.giphy.com/media/xLboopk72jUYhpnxaD/giphy.gif'
   ];
   var SHOPPING_MEMES = [
     'https://media.giphy.com/media/AAsj7jdrHjtp6/giphy.gif',
@@ -728,9 +729,9 @@
     'https://media.giphy.com/media/A3m2cNzaIX892aZRgF/giphy.gif'
   ];
   var PRODUCT_MEME_TRIGGERS = [
-    { keywords: ['kfc'], gifUrl: 'https://media.giphy.com/media/in4t9IzuZKhqg/giphy.gif', caption: 'KFC?!' },
-    { keywords: ["mcdonald's", 'mcdonalds', 'mcdonald', 'แมคโดนัลด์'], gifUrl: 'https://media.giphy.com/media/FrjOBH3g84RYEq9NlG/giphy.gif', caption: "McDonald's?!" },
-    { keywords: ['mixue', 'มิกซู่'], gifUrl: 'https://media.giphy.com/media/UAjy1Qa1FVkGlhZzkp/giphy.gif', caption: 'Mixue?!' }
+    { kind: 'product-kfc', keywords: ['kfc'], gifUrl: 'https://media.giphy.com/media/in4t9IzuZKhqg/giphy.gif', caption: 'KFC?!' },
+    { kind: 'product-mcdonalds', keywords: ["mcdonald's", 'mcdonald’s', 'mcdonalds', 'mcdonald', 'แมคโดนัลด์'], gifUrl: 'https://media.giphy.com/media/FrjOBH3g84RYEq9NlG/giphy.gif', caption: "McDonald's?!" },
+    { kind: 'product-mixue', keywords: ['mixue', 'มิกซู่'], gifUrl: 'https://media.giphy.com/media/UAjy1Qa1FVkGlhZzkp/giphy.gif', caption: 'Mixue?!' }
   ];
 
   /* Keyword triggers are matched case-insensitively against the name field
@@ -776,6 +777,7 @@
   var editingOldAmount = 0;
   var unhealthyCounter = 0;
   var healthyCounter = 0;
+  var shoppingCounter = 0;
   var lastSummaryRow = null; // row to scroll to after a meme is dismissed
   var LOCAL_KEY = 'my-money-her-v1';
 
@@ -1128,80 +1130,31 @@
     for (var i = 0; i < words.length; i++) if (text.indexOf(words[i].toLowerCase()) !== -1) return true;
     return false;
   }
+  function productMemeForName(name) {
+    var n = (name || '').toLowerCase();
+    for (var i = 0; i < PRODUCT_MEME_TRIGGERS.length; i++) {
+      var trigger = PRODUCT_MEME_TRIGGERS[i];
+      if (containsAny(n, trigger.keywords)) return trigger;
+    }
+    return null;
+  }
   function classify(name, cat) {
     var n = (name || '').toLowerCase();
+    // Exact products win for the reaction even if their text also matches a
+    // broad food keyword; the saved expense category remains untouched.
+    var productTrigger = productMemeForName(n);
+    if (productTrigger) return productTrigger.kind;
     if (containsAny(n, SWEET_KEYWORDS)) return 'unhealthy';
     if (containsAny(n, HEALTHY_KEYWORDS)) return 'healthy';
     if (cat === 'Dessert / Sweet') return 'unhealthy';
     if (cat === 'Healthy Food' || cat === 'Healthy') return 'healthy';
+    if (containsAny(n, SHOPPING_KEYWORDS) || cat === 'Shopping') return 'shopping';
     return 'normal';
   }
   function memeGate(kind) {
     if (kind === 'normal') return false;
     if (forceMeme) return true;
     return rand01() < 0.5;
-  }
-
-  /* ---------- synthesized sounds (WebAudio, fails silently) ---------- */
-  var audioCtx = null;
-  function getAudio() {
-    try {
-      if (!audioCtx) {
-        var AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return null;
-        audioCtx = new AC();
-      }
-      if (audioCtx.state === 'suspended') {
-        var p = audioCtx.resume();
-        if (p && p.catch) p.catch(function () {});
-      }
-      return audioCtx;
-    } catch (e) { return null; }
-  }
-  function tone(opts) {
-    try {
-      var ctx = getAudio();
-      if (!ctx) return;
-      var t0 = ctx.currentTime + (opts.start || 0);
-      var dur = opts.dur || 0.2;
-      var osc = ctx.createOscillator();
-      var gain = ctx.createGain();
-      osc.type = opts.type || 'sine';
-      osc.frequency.setValueAtTime(Math.max(opts.freqStart || 440, 1), t0);
-      if (opts.freqEnd && opts.freqEnd !== opts.freqStart) {
-        osc.frequency.exponentialRampToValueAtTime(Math.max(opts.freqEnd, 1), t0 + dur);
-      }
-      gain.gain.setValueAtTime(0.0001, t0);
-      gain.gain.exponentialRampToValueAtTime(opts.vol || 0.15, t0 + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      if (osc.type === 'sawtooth') {
-        var filter = ctx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.value = 900;
-        osc.connect(filter); filter.connect(gain);
-      } else {
-        osc.connect(gain);
-      }
-      gain.connect(ctx.destination);
-      osc.start(t0);
-      osc.stop(t0 + dur + 0.05);
-    } catch (e) { /* silent */ }
-  }
-  function playSound(kind) {
-    try {
-      if (kind === 'unhealthy') {
-        // pop, then a descending trombone-ish "faaah" slide, then a low blip
-        tone({ freqStart: 190, freqEnd: 520, type: 'sine', start: 0, dur: 0.12, vol: 0.18 });
-        tone({ freqStart: 640, freqEnd: 128, type: 'sawtooth', start: 0.12, dur: 0.68, vol: 0.11 });
-        tone({ freqStart: 125, freqEnd: 72, type: 'triangle', start: 0.82, dur: 0.2, vol: 0.14 });
-      } else if (kind === 'healthy') {
-        [659.25, 783.99, 1046.5].forEach(function (f, i) {
-          tone({ freqStart: f, type: 'triangle', start: i * 0.09, dur: 0.38, vol: 0.15 });
-        });
-      } else {
-        tone({ freqStart: 420, freqEnd: 150, type: 'sine', start: 0, dur: 0.13, vol: 0.17 });
-      }
-    } catch (e) { /* silent */ }
   }
 
   /* ---------- reaction overlay ---------- */
@@ -1246,18 +1199,31 @@
     img.src = url;
   }
   function pickMeme(kind, gifIndex) {
+    var explicitIndex = gifIndex !== null && gifIndex !== undefined;
     if (kind === 'unhealthy') {
       var faces = UNHEALTHY_FACES;
       var face = faces[unhealthyCounter % faces.length];
       unhealthyCounter++;
-      var si = (gifIndex !== null && gifIndex !== undefined)
+      var si = explicitIndex
         ? ((gifIndex % SWEET_MEMES.length) + SWEET_MEMES.length) % SWEET_MEMES.length
         : (unhealthyCounter - 1) % SWEET_MEMES.length;
       return { faceId: face.id, caption: face.caption, gifUrl: SWEET_MEMES[si] };
     }
-    var hi = (gifIndex !== null && gifIndex !== undefined)
+    if (kind === 'shopping') {
+      var shopIndex = explicitIndex
+        ? ((gifIndex % SHOPPING_MEMES.length) + SHOPPING_MEMES.length) % SHOPPING_MEMES.length
+        : (shoppingCounter++ % SHOPPING_MEMES.length);
+      return { faceId: 'puff', caption: 'Shopping time!', gifUrl: SHOPPING_MEMES[shopIndex] };
+    }
+    if (kind.indexOf('product-') === 0) {
+      var product = PRODUCT_MEME_TRIGGERS.filter(function (trigger) { return trigger.kind === kind; })[0];
+      return product
+        ? { faceId: 'puff', caption: product.caption, gifUrl: product.gifUrl }
+        : { faceId: 'face-healthy', caption: 'healthy & happy!', gifUrl: HEALTHY_MEMES[0] };
+    }
+    var hi = explicitIndex
       ? ((gifIndex % HEALTHY_MEMES.length) + HEALTHY_MEMES.length) % HEALTHY_MEMES.length
-      : (healthyCounter++) % HEALTHY_MEMES.length;
+      : (healthyCounter++ % HEALTHY_MEMES.length);
     return { faceId: 'face-healthy', caption: 'healthy & happy!', gifUrl: HEALTHY_MEMES[hi] };
   }
   function showOverlay(opts) {
@@ -1477,16 +1443,13 @@
       document.querySelector('[data-panel="history"] [data-local-id="' + summaryLocalId + '"]');
 
     if (showMeme) {
-      // Form squashes toward its centre, then the meme whooshes in
-      // synced with the pop/slide (or the healthy ding).
+      // Form squashes toward its centre before the meme whoosh.
       form.classList.add('collapsing');
       setTimeout(function () {
-        playSound(kind);
         presentMeme(kind);
         form.classList.remove('collapsing');
       }, 400);
     } else {
-      playSound('normal');
       setTimeout(focusSummary, 450);
     }
     amountInput.value = '';
